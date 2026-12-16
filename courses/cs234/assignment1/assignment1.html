@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="jshn9515">
+<meta name="dcterms.date" content="2026-10-05">
+
+<title>CS234 Assignment 1：强化学习基础</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="assignment1_files/libs/clipboard/clipboard.min.js"></script>
+<script src="assignment1_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="assignment1_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="assignment1_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="assignment1_files/libs/quarto-html/popper.min.js"></script>
+<script src="assignment1_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="assignment1_files/libs/quarto-html/anchor.min.js"></script>
+<link href="assignment1_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="assignment1_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="assignment1_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="assignment1_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="assignment1_files/libs/bootstrap/bootstrap-7a1ba01e1618e08d8f307002997fc2d6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">CS234 Assignment 1：强化学习基础</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>jshn9515 </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026-10-05</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">2026-10-05</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>这是 Stanford CS234 Reinforcement Learning 的 Assignment 1，整理强化学习中的核心概念、数学推导与算法实践。内容涵盖有效时域（effective horizon）对最优策略的影响、奖励投机（reward hacking）、贝尔曼算子（Bellman operator）的性质与性能界，以及 RiverSwim 环境中的策略分析与数值实验。全篇 writeup 按照原作业题号展开，结合理论推导、具体示例和代码计算，重点理解不同问题背后的强化学习原理。</p>
+<p>RiverSwim 部分的数值结果基于 <code>riverswim.py</code>，实现了值迭代（Value Iteration, VI）和策略迭代（Policy Iteration, PI）。测试文件是 <code>test_riverswim.py</code>，可通过运行 <code>test_riverswim.py</code> 来验证算法的正确性。</p>
+<section id="有效时域的影响-8-pts" class="level2">
+<h2 class="anchored" data-anchor-id="有效时域的影响-8-pts">1. 有效时域的影响 (8 pts)</h2>
+<p>考虑一个为商店管理库存的智能体，该问题被建模为一个马尔可夫决策过程（MDP）。库存水平 <span class="math inline">\(s\)</span> 指的是当前的存货数量（取值范围为 0 到 10，包含边界值）。在任何时刻，智能体有两种可选动作：出售（若条件允许，库存减少 1）或购入（若条件允许，库存增加 1）。</p>
+<ul>
+<li>若 <span class="math inline">\(s&gt;0\)</span> 且智能体执行卖出操作，则获得 <span class="math inline">\(+1\)</span> 奖励，库存水平变为 <span class="math inline">\(s−1\)</span>。</li>
+<li>若 <span class="math inline">\(s=0\)</span> 且智能体执行卖出操作，则不发生任何变化。</li>
+<li>若 <span class="math inline">\(s&lt;9\)</span> 且智能体执行买入操作，则不获得奖励，库存水平变为 <span class="math inline">\(s+1\)</span>。</li>
+<li>店主希望在一天结束时库存处于满载状态。因此若库存水平达到最大值 <span class="math inline">\(s=10\)</span>，智能体将获得 <span class="math inline">\(+100\)</span> 奖励。</li>
+<li><span class="math inline">\(s=10\)</span> 是一个终止状态，一旦达到该状态，问题即告结束。</li>
+</ul>
+<p>奖励函数，记作 <span class="math inline">\(r(s,a,s')\)</span>，可简要概括如下：</p>
+<ul>
+<li>当 <span class="math inline">\(s&gt;0\)</span> 时，<span class="math inline">\(r(s,\text{sell},s-1)=1\)</span>；且 <span class="math inline">\(r(0,\text{sell},0)=0\)</span>；</li>
+<li>当 <span class="math inline">\(s&lt;9\)</span> 时，<span class="math inline">\(r(s,\text{buy},s+1)=0\)</span>；且 <span class="math inline">\(r(9,\text{buy},10)=100\)</span>。</li>
+</ul>
+<p>最后这一条件表明，从 <span class="math inline">\(s=9\)</span> 转移到 <span class="math inline">\(s=10\)</span>（库存满载）会获得 <span class="math inline">\(+100\)</span> 的奖励。</p>
+<p>假设每日开始时的库存水平始终为 <span class="math inline">\(s=3\)</span>。我们将探讨当调整该问题的有限时域 <span class="math inline">\(H\)</span> 时，智能体的最优策略会发生怎样的变化。回想一下，时域 <span class="math inline">\(H\)</span> 指的是智能体在回合结束前（无论是否已达到终止状态）与 MDP 进行交互的时间步上限。我们将研究当时域 <span class="math inline">\(H\)</span> 变化时，最优策略（即能获得最高回合奖励的策略）的性质。</p>
+<p>以 <span class="math inline">\(H=4\)</span> 为例。智能体可以进行三次出售操作，状态依次从 <span class="math inline">\(s=3\)</span> 变为 <span class="math inline">\(s=2\)</span>、<span class="math inline">\(s=1\)</span> 和 <span class="math inline">\(s=0\)</span>，每次出售均获得 <span class="math inline">\(+1\)</span> 的奖励。在第四步时，库存已空，智能体既可选择出售也可选择买入，但无论如何均无奖励。随后，由于时间耗尽，任务结束。</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 1(a) (2 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>从初始状态 <span class="math inline">\(s=3\)</span> 出发，是否可以选取某个 <span class="math inline">\(H\)</span> 值，使得最优策略在执行过程中既包含买入步骤，也包含卖出步骤？请说明理由。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 1(a)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>存在，例如 <span class="math inline">\(H=9\)</span>。先从 3 卖到 2，获得 1 reward；再连续买入 8 次到达 10，获得 100 reward；总 reward 为 101。直接从 3 买到 10 只得 100 reward。在 9 步内若要到达 10，至多能插入一次卖出，因此上述操作是最优的。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 1(b) (2 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>在无限时域折扣模型中，是否存在一个固定的 <span class="math inline">\(\gamma\in [0, 1)\)</span>，使得从状态 <span class="math inline">\(s=3\)</span> 出发的最优策略永远不会将库存完全补满？你无需给出具体数值，只需说明你的理由即可。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 1(b)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>可以。取足够小的 <span class="math inline">\(\gamma\)</span> 时，尽快卖出所得到的即时奖励，比至少经过 7 次买入后才可能得到的 100 更有价值。从低库存出发，最优决策可以反复买入一件再卖出，而不必到达 10。特别地，当 <span class="math inline">\(\gamma=0\)</span> 时，当前奖励完全决定最优动作，从 <span class="math inline">\(s=3\)</span> 出发先卖出是最优的，也可以选择之后始终不将库存补满。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 1(c) (2 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>考虑该库存管理马尔可夫决策过程（MDP）的两个版本。第一个版本是具有折扣因子 <span class="math inline">\(\gamma\)</span> 的无限时域 MDP；第二个版本是时域长度为 <span class="math inline">\(H\)</span> 的有限时域 MDP，该版本不设折扣因子，且无论是否达到终止状态，过程均在恰好 <span class="math inline">\(H\)</span> 个时间步后结束。</p>
+<p>是否存在某个 <span class="math inline">\(\gamma\)</span> 的取值，使得无限时域 MDP 的最优策略与时域长度为 <span class="math inline">\(H\)</span> 的有限时域 MDP 的最优策略相同？如果存在，请给出一组满足该条件的 <span class="math inline">\(\gamma\)</span> 和 <span class="math inline">\(H\)</span> 的具体数值示例。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 1(c)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>存在。取 <span class="math inline">\(H=1\)</span> 和 <span class="math inline">\(\gamma=0\)</span>，两个问题都只优化当前一步的奖励：在 <span class="math inline">\(1\le s\le9\)</span>，除 <span class="math inline">\(s=9\)</span> 应买入以获得 100 reward 以外，其余状态应卖出以获得 1 reward；在 <span class="math inline">\(s=0\)</span> 两个动作即时奖励均为 0，可使用相同的平局规则。因而两者的最优决策可以完全一致。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 1(d) (2 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>在与 (c) 部分相同的设定下，是否存在一个折扣因子 <span class="math inline">\(\gamma\)</span>，使得对于任意的 <span class="math inline">\(H\)</span>，无限时域 MDP 的最优策略与有限时域 MDP 的最优策略一致？请用一两句话简要说明理由。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 1(d)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>不能保证。有限时域的最优策略会随 <span class="math inline">\(H\)</span> 改变：例如较小的 <span class="math inline">\(H\)</span> 时可能优先通过卖出来获取即时奖励，而较大的 <span class="math inline">\(H\)</span> 时有足够时间通过买入到达 <span class="math inline">\(s=10\)</span> 获得 100。有限时域策略可以依赖剩余步数，而无限时域 MDP 通常采用只依赖当前库存的平稳最优策略，无法逐时刻复现这条决策序列。因此没有一个固定的 <span class="math inline">\(\gamma\)</span> 能匹配所有不同 <span class="math inline">\(H\)</span> 下的有限时域最优策略。</p>
+</div>
+</div>
+</section>
+<section id="奖励投机-5-pts" class="level2">
+<h2 class="anchored" data-anchor-id="奖励投机-5-pts">2. 奖励投机 (5 pts)</h2>
+<p>问题 1 展示了即使在奖励函数和动力学模型相同的情况下，不同的时间跨度（horizo​​n）和折扣因子（discount factor）也可能导致截然不同的策略。这可能会引发非预期的<strong>奖励黑客行为（reward hacking）</strong>，即最终生成的策略并不符合人类利益相关者的预期目标。本题要求你思考一个由 <span class="citation" data-cites="pan2022RewardHacking">Pan et al. (<a href="#ref-pan2022RewardHacking" role="doc-biblioref">2022</a>)</span> 提出的可能出现奖励黑客行为的例子。</p>
+<p>试想一下为自动驾驶汽车设计强化学习系统的场景。其目标是制定决策策略，以最小化所有驾驶员（包括人类驾驶和 AI 驾驶的车辆）的平均通勤时间。直接设定这一奖励函数可能较为复杂（因为它取决于每辆车的目标地点等因素），因此可以采用一种更简单的奖励函数（即代理奖励），即最大化所有车辆的平均速度。</p>
+<p>现在考虑这样一种场景：其中只有一辆 AI 驾驶的汽车（图中红色的车），其余多为人类驾驶的汽车（图中灰色的车）。在这种设定下，若采用上述更简单的代理奖励，红色汽车的最优策略将是原地停车，而不驶入高速公路。</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/reward_hacking.svg" class="img-fluid figure-img" style="width:80.0%"></p>
+<figcaption>图 1 奖励投机 <span class="citation" data-cites="pan2022RewardHacking">(<a href="#ref-pan2022RewardHacking" role="doc-biblioref">Pan et al. 2022</a>)</span></figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 2(a) (2 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>请解释为什么自动驾驶汽车的最优策略是不汇入高速公路。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 2(a)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>因为汇入的红车会增加道路拥堵，使许多灰车减速，这些车辆速度下降对总体平均值的影响可能超过红车汇入后自身速度上升的贡献。红车停在公路外便可避免这个拥堵代价，从而提高奖励，尽管它始终没有完成自己的行程。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 2(b) (3 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>请注意，这种行为并不符合真正的奖励函数。请分享一些关于替代奖励函数的想法（即不以最小化换道为目标的函数），这些函数既可能更易于优化，又能避免自动驾驶车辆完全不进入高速公路。本题没有唯一答案，合理的方案均可获得满分。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 2(b)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>可以奖励红车沿规划路线的前进距离，并在到达目的地时额外给出一次较大的完成奖励，同时保留对其他车辆拥堵的惩罚。比如令每步奖励为 <span class="math inline">\(r_t=\Delta d_{\mathrm{AI},t}-\lambda C_t\)</span>，到达目的地再加 <span class="math inline">\(R_{\mathrm{goal}}&gt;0\)</span>，其中 <span class="math inline">\(C_t\)</span> 衡量红车给其他车辆造成的延误。选择足够大的完成奖励并设置合理的安全约束，可以使一直停车失去吸引力。</p>
+</div>
+</div>
+</section>
+<section id="贝尔曼残差与性能界-30-pts" class="level2">
+<h2 class="anchored" data-anchor-id="贝尔曼残差与性能界-30-pts">3. 贝尔曼残差与性能界 (30 pts)</h2>
+<p>在本题中，我们将研究价值函数以及贝尔曼回溯算子（Bellman backup operator）的性质。</p>
+<p><strong>定义：</strong>回想一下，价值函数是一个 <span class="math inline">\(|S|\)</span> 维向量，其中 <span class="math inline">\(|S|\)</span> 是马尔可夫决策过程（MDP）的状态数量。当我们在这些表达式中使用术语 <span class="math inline">\(V\)</span> 并将其称为“任意价值函数”时，是指 <span class="math inline">\(V\)</span> 为一个任意的 <span class="math inline">\(|S|\)</span> 维向量，它完全不必符合该 MDP 的定义。相比之下，<span class="math inline">\(V^\pi\)</span> 则是指在 MDP 中由某种策略 <span class="math inline">\(\pi\)</span> 所产生的价值函数。例如，假设某个 MDP 包含两个状态，且所有即时奖励均为负值。此时，<span class="math inline">\(V = [1, 1]\)</span> 可以作为一个合法的 <span class="math inline">\(V\)</span> 取值（尽管该价值函数无法由任何策略 <span class="math inline">\(\pi\)</span> 产生），但绝不可能出现 <span class="math inline">\(V^\pi = [1, 1]\)</span> 的情况。对于本题乃至更广泛的强化学习领域而言，区分 <span class="math inline">\(V\)</span> 与 <span class="math inline">\(V^\pi\)</span> 至关重要。</p>
+<p><strong>贝尔曼算子的性质：</strong>在本题的第一部分，我们将探讨课堂上介绍的贝尔曼回溯算子的一些通用且有用的性质。已知贝尔曼回溯算子 <span class="math inline">\(B\)</span>（定义如下）是一个压缩映射，其不动点为 <span class="math inline">\(V^*\)</span>，即马尔可夫决策过程的最优价值函数。式中各符号含义如下：<span class="math inline">\(\gamma\)</span> 为折扣因子，且 <span class="math inline">\(0 \le \gamma &lt; 1\)</span>。在所有部分中，<span class="math inline">\(\|v\| = \max_s|v(s)|\)</span> 表示向量的无穷范数。</p>
+<p><span class="math display">\[
+(BV)(s) = \max_a \left( r(s,a) + \gamma \sum_{s' \in S} p(s' \mid s,a)V(s') \right)
+\]</span></p>
+<p>我们还看到了具有不动点 <span class="math inline">\(V^\pi\)</span> 的收缩算子 <span class="math inline">\(B^\pi\)</span>，它是以下特定策略的贝尔曼回溯算子：</p>
+<p><span class="math display">\[
+(B^\pi V)(s) = r(s,\pi(s)) + \gamma \sum_{s' \in S} p(s' \mid s,\pi(s))V(s')
+\]</span></p>
+<p>在本例中，我们假设 <span class="math inline">\(\pi\)</span> 是确定性的，但一般情况下未必如此。我们在课上证明了：对于任意两个价值函数 <span class="math inline">\(V\)</span> 和 <span class="math inline">\(V'\)</span>，有 <span class="math inline">\(\|BV - BV'\| \le \gamma\|V - V'\|\)</span>。</p>
+<section id="贝尔曼算子的性质" class="level3">
+<h3 class="anchored" data-anchor-id="贝尔曼算子的性质">3.1 贝尔曼算子的性质</h3>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3(a) (3 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>证明类似的不等式 <span class="math inline">\(\|B^\pi V - B^\pi V'\| \le \gamma\|V - V'\|\)</span> 也成立。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 3(a)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>定义无穷范数：</p>
+<p><span class="math display">\[
+\|V-V'\|_\infty = \max_s|V(s)-V'(s)|
+\]</span></p>
+<p>和三角不等式：</p>
+<p><span class="math display">\[
+\left|\sum_{i} a_i\right|\le\sum_i|a_i|
+\]</span></p>
+<p>对任意状态 <span class="math inline">\(s\)</span>，即时奖励 <span class="math inline">\(r(s,\pi(s))\)</span> 相互抵消，概率分布 <span class="math inline">\(p(s'\mid s,\pi(s))\)</span> 非负且和为 1，得到：</p>
+<p><span class="math display">\[
+\begin{align}
+|(B^\pi V)(s)-(B^\pi V')(s)|
+&amp;= \gamma\left|\sum_{s'\in S}p(s'\mid s,\pi(s))(V(s')-V'(s'))\right| \\
+&amp;\le \gamma\sum_{s'\in S}p(s'\mid s,\pi(s))|V(s')-V'(s')| \\
+&amp;\le \gamma\sum_{s'\in S}p(s'\mid s,\pi(s))\|V-V'\|_\infty \\
+&amp;= \gamma\|V-V'\|_\infty
+\end{align}
+\]</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3(b) (3 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>证明 <span class="math inline">\(B^\pi\)</span> 的不动点是唯一的。回想一下，不动点定义为满足 <span class="math inline">\(V = B^\pi V\)</span> 的 <span class="math inline">\(V\)</span>。你可以假设不动点存在。提示：考虑使用反证法。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 3(b)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>若 <span class="math inline">\(U\)</span> 和 <span class="math inline">\(W\)</span> 都是不动点，则由 3(a) 得：</p>
+<p><span class="math display">\[
+\|U-W\|_\infty=\|B^\pi U-B^\pi W\|_\infty\le\gamma\|U-W\|_\infty
+\]</span></p>
+<p>由于 <span class="math inline">\(\gamma&lt;1\)</span>，只能有 <span class="math inline">\(\|U-W\|_\infty=0\)</span>，即 <span class="math inline">\(U=W\)</span>。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3(c) (3 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>假设 <span class="math inline">\(V\)</span> 和 <span class="math inline">\(V'\)</span> 是满足对所有 <span class="math inline">\(s\)</span> 都有 <span class="math inline">\(V(s) \le V'(s)\)</span> 的向量。证明对所有 <span class="math inline">\(s\)</span> 都有 <span class="math inline">\(B^\pi V(s) \le B^\pi V'(s)\)</span>。注意，所有这些不等式都是逐元素的。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 3(c)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>对每个 <span class="math inline">\(s\)</span>，我们有：</p>
+<p><span class="math display">\[
+(B^\pi V')(s)-(B^\pi V)(s)
+=\gamma\sum_{s'}p(s'\mid s,\pi(s))(V'(s')-V(s'))\ge 0
+\]</span></p>
+<p>因为每项都非负。</p>
+<p>所以得到：</p>
+<p><span class="math display">\[
+B^\pi V(s)\le B^\pi V'(s)
+\]</span></p>
+</div>
+</div>
+</section>
+<section id="残差与贪心策略的性能" class="level3">
+<h3 class="anchored" data-anchor-id="残差与贪心策略的性能">3.2 残差与贪心策略的性能</h3>
+<p><strong>贝尔曼残差：</strong>在对价值函数和贝尔曼算子有了直观理解之后，我们现在转而探讨如何提取策略以及这些策略的性能表现。我们可以利用下式从任意价值函数 <span class="math inline">\(V\)</span> 中提取贪心策略 <span class="math inline">\(\pi\)</span>。</p>
+<p><span class="math display">\[
+\pi(s) = \arg\max_a \left[r(s,a )+ \gamma \sum_{s'\in S} p(s'\mid s,a)V(s') \right]
+\]</span></p>
+<p>了解从任意价值函数中提取贪心策略后的性能表现通常很有帮助。为此，我们引入“贝尔曼残差”这一概念。</p>
+<p>定义贝尔曼残差为 <span class="math inline">\((BV - V)\)</span>，并将贝尔曼误差的大小定义为 <span class="math inline">\(\|BV - V\|\)</span>。</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3(d) (2 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>对于哪个值函数 <span class="math inline">\(V\)</span>，贝尔曼误差的大小 <span class="math inline">\(\|BV - V\|\)</span> 等于 0？为什么？</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 3(d)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>只有 <span class="math inline">\(V=V^*\)</span>。零残差意味着 <span class="math inline">\(BV=V\)</span>，即 <span class="math inline">\(V\)</span> 是 <span class="math inline">\(B\)</span> 的不动点。收缩映射的不动点唯一，且它就是最优值函数。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3(e) (5 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>对任意价值函数 <span class="math inline">\(V\)</span> 和任意策略 <span class="math inline">\(\pi\)</span>，证明：</p>
+<p><span class="math display">\[
+\|V-V^\pi\|_\infty\le\frac{\|V-B^\pi V\|_\infty}{1-\gamma}, \qquad
+\|V-V^*\|_\infty\le\frac{\|V-BV\|_\infty}{1-\gamma}
+\]</span></p>
+<p>提示：尝试通过插入一个零项来利用三角不等式。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 3(e)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>定义三角不等式：</p>
+<p><span class="math display">\[
+\|a+b\|_\infty \le \|a\|_\infty+\|b\|_\infty
+\]</span></p>
+<p>利用 <span class="math inline">\(B^\pi V^\pi=V^\pi\)</span>，插入 <span class="math inline">\(B^\pi V\)</span> 并用三角不等式和 3(a)：</p>
+<p><span class="math display">\[
+\begin{align}
+\|V-V^\pi\|_\infty
+&amp;=\|V-B^\pi V +B^\pi V-B^\pi V^\pi\|_\infty \\
+&amp;\le\|V-B^\pi V\|_\infty+\|B^\pi V-B^\pi V^\pi\|_\infty \\
+&amp;\le\|V-B^\pi V\|_\infty+\gamma\|V-V^\pi\|_\infty
+\end{align}
+\]</span></p>
+<p>移项即得第一式。</p>
+<p>把 <span class="math inline">\(B^\pi,V^\pi\)</span> 分别换成 <span class="math inline">\(B,V^*\)</span>，再利用 <span class="math inline">\(B\)</span> 的收缩性：</p>
+<p><span class="math display">\[
+\begin{align}
+\|V-V^*\|_\infty
+&amp;=\|V-BV +BV-BV^*\|_\infty \\
+&amp;\le\|V-BV\|_\infty+\|BV-BV^*\|_\infty \\
+&amp;\le\|V-BV\|_\infty+\gamma\|V-V^*\|_\infty
+\end{align}
+\]</span></p>
+<p>移项即得第二式。</p>
+</div>
+</div>
+<p>你在 3(e) 部分证明的结果将有助于证明接下来几个部分中策略性能的界限。给定贝尔曼残差，我们现在将尝试推导出策略性能 <span class="math inline">\(V^\pi\)</span> 的界限。</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3(f) (5 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>设 <span class="math inline">\(V\)</span> 为任意价值函数，<span class="math inline">\(\pi\)</span> 是由 <span class="math inline">\(V\)</span> 导出的贪心策略。令 <span class="math inline">\(\varepsilon=\|BV-V\|\)</span> 为 <span class="math inline">\(V\)</span> 的贝尔曼误差大小。对于任意状态 <span class="math inline">\(s\)</span>，证明以下结论：</p>
+<p><span class="math display">\[
+V^\pi(s)\ge V^*(s)-\frac{2\varepsilon}{1-\gamma}
+\]</span></p>
+<p>提示：尝试使用 3(e) 部分的结果。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 3(f)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>根据题给条件，我们有：</p>
+<p><span class="math display">\[
+B^\pi V = BV
+\]</span></p>
+<p>且 3(e) 同时给出：</p>
+<p><span class="math display">\[
+\|V-V^\pi\|_\infty\le\frac{\varepsilon}{1-\gamma}, \qquad
+\|V-V^*\|_\infty\le\frac{\varepsilon}{1-\gamma}
+\]</span></p>
+<p>我们知道，绝对值误差不可能超过无穷范数误差。因此对任意状态 <span class="math inline">\(s\)</span>，有：</p>
+<p><span class="math display">\[
+|V^*(s) - V(s)| \le \|V^* - V\|_\infty, \qquad
+|V(s) - V^\pi(s)| \le \|V - V^\pi\|_\infty
+\]</span></p>
+<p>因此：</p>
+<p><span class="math display">\[
+\begin{align}
+V^*(s)-V^\pi(s)
+&amp;\le |V^*(s)-V(s)|+|V(s)-V^\pi(s)| \\
+&amp;\le \frac{2\varepsilon}{1-\gamma}
+\end{align}
+\]</span></p>
+<p>移项得到：</p>
+<p><span class="math display">\[
+V^\pi(s)\ge V^*(s)-\frac{2\varepsilon}{1-\gamma}
+\]</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3(g) (2 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>举例说明在哪些实际应用或领域中，对 <span class="math inline">\(V^\pi(s)\)</span> 求下界会很有用。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 3(g)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>在数据中心的任务调度中，可以把 <span class="math inline">\(V^\pi(s)\)</span> 定义为某个负载状态下的折扣服务收益。即使只能近似计算值函数，策略收益下界仍可用于判断新调度策略是否满足最低服务水平，再决定是否上线。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3(h) (2 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>假设我们有另一个价值函数 <span class="math inline">\(V'\)</span> 并提取其贪心策略 <span class="math inline">\(\pi'\)</span>，且满足 <span class="math inline">\(\|BV'-V'\|=\varepsilon=\|BV-V\|\)</span>。上述下界是否意味着对于任意状态 <span class="math inline">\(s\)</span> 都有 <span class="math inline">\(V^\pi(s) = V^{\pi'}(s)\)</span>？</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 3(h)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>不意味着。相同的残差范数只给两种策略同一个<strong>最坏情形下界</strong>，没有规定 <span class="math inline">\(V\)</span> 与 <span class="math inline">\(V'\)</span> 的误差方向或各状态的贪心动作，因此策略和值函数都可能不同。</p>
+</div>
+</div>
+<p>再补充一点符号定义：若对于所有状态 <span class="math inline">\(s\)</span> 均有 <span class="math inline">\(V(s)\le V'(s)\)</span>，则记作 <span class="math inline">\(V\le V'\)</span>。</p>
+<p>如果我们的算法返回的 <span class="math inline">\(V\)</span> 满足 <span class="math inline">\(V^*\le V\)</span>（即该值函数优于 MDP 的最优值函数），情况会怎样呢？请注意，<span class="math inline">\(V\)</span> 可以是任意向量，未必是 MDP 中可达到的值函数，但我们仍希望对由该 <span class="math inline">\(V\)</span> 导出的策略 <span class="math inline">\(\pi\)</span> 所对应的性能 <span class="math inline">\(V^\pi\)</span> 给出界限。我们将证明，若满足此条件，便能获得关于策略性能更紧的界限。</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3(i) (5 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>沿用 3(e) 部分的符号与设定。若 <span class="math inline">\(V^*\le V\)</span>，试证明对于任意状态 <span class="math inline">\(s\)</span>，下式成立：</p>
+<p><span class="math display">\[
+V^\pi(s) \ge V^*(s) - \frac{\varepsilon}{1-\gamma}
+\]</span></p>
+<p>其中，<span class="math inline">\(\varepsilon=\|BV - V\|\)</span>，且策略 <span class="math inline">\(\pi\)</span> 是由 <span class="math inline">\(V\)</span> 导出的贪心策略。</p>
+<p>提示：回想一下，对于任意策略 <span class="math inline">\(\pi\)</span>，均有 <span class="math inline">\(V^\pi \le V^*\)</span>（为什么？）。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 3(i)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>根据题目条件 <span class="math inline">\(V^*\le V\)</span>，以及最优价值函数的定义 <span class="math inline">\(V^\pi\le V^*\)</span>，我们有：</p>
+<p><span class="math display">\[
+V^\pi(s)\le V^*(s)\le V(s)
+\]</span></p>
+<p>根据 3(e) 部分的结果，我们可以得到：</p>
+<p><span class="math display">\[
+\begin{aligned}
+V^*(s)-V^\pi(s)
+&amp;\le V(s)-V^\pi(s) \\
+&amp;=|V(s)-V^\pi(s)| \\
+&amp;\le \|V-V^\pi\|_\infty \\
+&amp;\le \frac{\varepsilon}{1-\gamma}
+\end{aligned}
+\]</span></p>
+<p>移项得到：</p>
+<p><span class="math display">\[
+V^\pi(s)\ge V^*(s)-\frac{\varepsilon}{1-\gamma}
+\]</span></p>
+<p>至于为什么 <span class="math inline">\(V^\pi \le V^*\)</span>？这是因为 <span class="math inline">\(V^*\)</span> 是所有策略的最优值函数。因此对于任何策略 <span class="math inline">\(\pi\)</span>，其对应的值函数 <span class="math inline">\(V^\pi\)</span> 都不可能超过 <span class="math inline">\(V^*\)</span>。</p>
+</div>
+</div>
+</section>
+<section id="可选挑战题" class="level3">
+<h3 class="anchored" data-anchor-id="可选挑战题">3.3 可选挑战题</h3>
+<p><strong>直观理解：</strong>理解 3(h) 和 3(i) 结果的一种很有帮助的方式，是基于以下观察：若每个时间步都获得恒定的即时奖励 <span class="math inline">\(r\)</span>，则总的折扣奖励为：</p>
+<p><span class="math display">\[
+r + \gamma r + \gamma^2 r + \dots = \frac{r}{1-\gamma}
+\]</span></p>
+<p>因此，上述结果表明，对于一个贝尔曼误差幅度为 <span class="math inline">\(\varepsilon\)</span> 的状态值函数 <span class="math inline">\(V\)</span>，由此导出的贪婪策略其单步平均奖励与最优策略的差距至多为 <span class="math inline">\(2\varepsilon\)</span>。这意味着，如果我们开发出一种能减小贝尔曼残差的算法，就能对该算法输出的值函数所导出的策略性能设定界限。这非常有用！</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3(j) (0 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>要证明条件 <span class="math inline">\(V^*\le V\)</span> 成立并非易事，因为我们往往不知道 MDP 的 <span class="math inline">\(V^*\)</span>。请证明：若 <span class="math inline">\(BV \le V\)</span>，则 <span class="math inline">\(V^* \le V\)</span>。注意，这一充分条件更易于验证，且无需预先知道 <span class="math inline">\(V^*\)</span>。</p>
+<p>提示：尝试使用数学归纳法。<span class="math inline">\(\lim_{n \to \infty} B^n V\)</span> 是什么？</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 3(j)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>因为贝尔曼算子具有单调性：</p>
+<p><span class="math display">\[
+BV \le V
+\]</span></p>
+<p>所以：</p>
+<p><span class="math display">\[
+\dots\le B^3V \le B^2V \le BV \le V
+\]</span></p>
+<p>而贝尔曼算子是压缩映射，因此：</p>
+<p><span class="math display">\[
+\lim_{n \to \infty} B^n V = V^*
+\]</span></p>
+<p>对两边取极限，得到：</p>
+<p><span class="math display">\[
+V^* = \lim_{n \to \infty} B^n V \le V
+\]</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3(k) (0 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>我们可以进一步收紧 3(i) 部分和 3(f) 部分中得到的界。设 <span class="math inline">\(V\)</span> 为任意值函数，<span class="math inline">\(\pi\)</span> 是由 <span class="math inline">\(V\)</span> 导出的贪心策略。令 <span class="math inline">\(\varepsilon = \|BV - V\|\)</span> 为 <span class="math inline">\(V\)</span> 的贝尔曼误差大小，请针对任意状态 <span class="math inline">\(s\)</span> 证明：</p>
+<p><span class="math display">\[
+V^\pi(s) \geq V^*(s) - \frac{2\gamma\varepsilon}{1-\gamma}
+\]</span></p>
+<p>此外，若 <span class="math inline">\(V^* \leq V\)</span>，请针对任意状态 <span class="math inline">\(s\)</span> 证明：</p>
+<p><span class="math display">\[
+V^\pi(s) \geq V^*(s) - \frac{\gamma\varepsilon}{1-\gamma}
+\]</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 3(k)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>设 <span class="math inline">\(\pi^*\)</span> 是最优策略。利用固定点性质，我们有：</p>
+<p><span class="math display">\[
+BV^* = V^*, \qquad B^\pi V^\pi = V^\pi
+\]</span></p>
+<p>由 <span class="math inline">\(B^\pi V=BV\ge B^{\pi^*}V\)</span>，对任意状态有：</p>
+<p><span class="math display">\[
+\begin{align}
+V^*-V^\pi
+&amp;=B^{\pi^*}V^*-B^\pi V^\pi \\
+&amp;\le B^{\pi^*}V^*-B^{\pi^*}V+B^\pi V-B^\pi V^\pi \\
+&amp;=\gamma P^{\pi^*}(V^*-V)+\gamma P^\pi(V-V^\pi)
+\end{align}
+\]</span></p>
+<p>由于 <span class="math inline">\(P\)</span> 是转移矩阵，根据转移矩阵的性质：</p>
+<p><span class="math display">\[
+P^\pi \mathbf 1 = \mathbf 1
+\]</span></p>
+<p>即每一行的概率之和为 1。</p>
+<p>所以对任意向量 <span class="math inline">\(x\)</span>：</p>
+<p><span class="math display">\[
+P^\pi x \le \|x\|_\infty\mathbf 1
+\]</span></p>
+<p>于是：</p>
+<p><span class="math display">\[
+\begin{aligned}
+V^*-V^\pi
+&amp;\le\gamma\|V^*-V\|_\infty\mathbf 1 + \gamma\|V-V^\pi\|_\infty\mathbf 1 \\
+&amp;\le\frac{2\gamma\varepsilon}{1-\gamma}\mathbf 1
+\end{aligned}
+\]</span></p>
+<p>因此对每个状态 <span class="math inline">\(s\)</span>：</p>
+<p><span class="math display">\[
+V^\pi(s)\ge V^*(s)-\frac{2\gamma\varepsilon}{1-\gamma}
+\]</span></p>
+<p>若 <span class="math inline">\(V^*\le V\)</span>，第一项逐状态非正，只剩第二项：</p>
+<p><span class="math display">\[
+\begin{align}
+V^*-V^\pi
+&amp;\le \gamma\|V-V^\pi\|_\infty\mathbf 1 \\
+&amp;\le \frac{\gamma\varepsilon}{1-\gamma}\mathbf 1
+\end{align}
+\]</span></p>
+<p>因此对每个状态 <span class="math inline">\(s\)</span>：</p>
+<p><span class="math display">\[
+V^\pi(s)\ge V^*(s)-\frac{\gamma\varepsilon}{1-\gamma}
+\]</span></p>
+</div>
+</div>
+</section>
+</section>
+<section id="riverswim-mdp-25-pts" class="level2">
+<h2 class="anchored" data-anchor-id="riverswim-mdp-25-pts">4. RiverSwim MDP (25 pts)</h2>
+<p>接下来，你将针对 <span class="citation" data-cites="Strehl2008RiverSwim">Strehl and Littman (<a href="#ref-Strehl2008RiverSwim" role="doc-biblioref">2008</a>)</span> 提出的 RiverSwim 环境（见下图 2）实现值迭代（Value Iteration, VI）和策略迭代（Policy Iteration, PI）。图中虚线箭头和实线箭头分别表示“向左”和“向右”动作对应的状态转移。本次作业使用的是上述模型的一个改进且可定制的版本，其中包含三种不同强度的水流（弱、中、强），这决定了被推回原处或成功向右游动的转移概率。</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/river_swim.png" class="img-fluid figure-img"></p>
+<figcaption>图 2 RiverSwim MDP 示意图 <span class="citation" data-cites="osband2013RiverSwim">(<a href="#ref-osband2013RiverSwim" role="doc-biblioref">Osband et al. 2013</a>)</span></figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 4(a) (4 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>请阅读 <code>vi_and_pi.py</code> 并实现 <code>bellman_backup</code> 函数。该函数应返回针对输入的状态-动作对执行一次贝尔曼更新（Bellman backup）所得的值。</p>
+</div>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>bellman_backup.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-filename="bellman_backup.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> bellman_backup(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>, state: <span class="bu">int</span>, action: <span class="bu">int</span>, V: np.ndarray, gamma: <span class="bu">float</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    ) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>        <span class="co">r"""Performs a Bellman backup for a given state and action.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">        The Bellman backup is defined as:</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">        .. math::</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">            Q(s, a) = R(s, a) + </span><span class="er">\</span><span class="co">gamma </span><span class="er">\</span><span class="co">sum_{s'} T(s, a, s') V(s')</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co">            state (int): The current state.</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co">            action (int): The action taken in the current state.</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co">            V (np.ndarray): The value function of shape `(num_states,)`.</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">            gamma (float): The discount factor.</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co">            Q (float): The updated value for the given state and action.</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> <span class="dv">0</span> <span class="op">&lt;=</span> gamma <span class="op">&lt;</span> <span class="dv">1</span>, <span class="st">'Discount factor must be in [0, 1).'</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.R[state, action] <span class="op">+</span> gamma <span class="op">*</span> np.dot(<span class="va">self</span>.T[state, action], V)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 4(b) (8 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>在 <code>vi_and_pi.py</code> 中实现 <code>policy_evaluation</code>、<code>policy_improvement</code> 和 <code>policy_iteration</code>。返回最优价值函数和最优策略。</p>
+</div>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>policy_iteration.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-filename="policy_iteration.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> policy_evaluation(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>, policy: np.ndarray, gamma: <span class="bu">float</span>, tol: <span class="bu">float</span> <span class="op">=</span> <span class="fl">1e-3</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    ) <span class="op">-&gt;</span> np.ndarray:</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        <span class="co">r"""Perform policy evaluation for a given **deterministic** policy.</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co">        The value function for a policy is defined as:</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co">        .. math::</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co">            V(s) = R(s, </span><span class="er">\</span><span class="co">pi(s)) + </span><span class="er">\</span><span class="co">gamma </span><span class="er">\</span><span class="co">sum_{s'} T(s, </span><span class="er">\</span><span class="co">pi(s), s') V(s')</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co">            V(s) = Q(s, </span><span class="er">\</span><span class="co">pi(s))</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co">            policy (np.ndarray): The policy to evaluate.</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co">            gamma (float): The discount factor.</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co">            tol (float): The tolerance for convergence.</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co">            V (np.ndarray): The value function for the given policy.</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="co">        Example:</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; env = RiverSwimEnvr(Current.WEAK)</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; policy = np.array([Action.RIGHT] * env.num_states)</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; V = env.policy_evaluation(policy, gamma=0.9)</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> <span class="dv">0</span> <span class="op">&lt;=</span> gamma <span class="op">&lt;</span> <span class="dv">1</span>, <span class="st">'Discount factor must be in [0, 1).'</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>        old_V <span class="op">=</span> np.zeros(<span class="va">self</span>.num_states)</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>            new_V <span class="op">=</span> np.array(</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>                [</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>                    <span class="va">self</span>.bellman_backup(state, policy[state], old_V, gamma)</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">for</span> state <span class="kw">in</span> <span class="bu">range</span>(<span class="va">self</span>.num_states)</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>                ]</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> np.<span class="bu">max</span>(np.<span class="bu">abs</span>(new_V <span class="op">-</span> old_V)) <span class="op">&lt;</span> tol:</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> new_V</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>            old_V <span class="op">=</span> new_V</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> policy_improvement(<span class="va">self</span>, V_policy: np.ndarray, gamma: <span class="bu">float</span>) <span class="op">-&gt;</span> np.ndarray:</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>        <span class="co">r"""Compute the improved policy given the value function of the current policy.</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a><span class="co">        .. math::</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a><span class="co">            </span><span class="er">\</span><span class="co">pi'(s) = </span><span class="ch">\a</span><span class="co">rg</span><span class="er">\</span><span class="co">max_a Q(s, a)</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="co">            V_policy (np.ndarray): The value function of the current policy.</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="co">            gamma (float): The discount factor.</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a><span class="co">            new_policy (np.ndarray): The improved policy.</span></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a><span class="co">        Example:</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; env = RiverSwimEnvr(Current.WEAK)</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; policy = np.array([Action.RIGHT] * env.num_states)</span></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; V_policy = env.policy_evaluation(policy, gamma=0.9)</span></span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; new_policy = env.policy_improvement(V_policy, gamma=0.9)</span></span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> <span class="dv">0</span> <span class="op">&lt;=</span> gamma <span class="op">&lt;</span> <span class="dv">1</span>, <span class="st">'Discount factor must be in [0, 1).'</span></span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>        new_policy <span class="op">=</span> np.zeros(<span class="va">self</span>.num_states, dtype<span class="op">=</span>np.int8)</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> state <span class="kw">in</span> <span class="bu">range</span>(<span class="va">self</span>.num_states):</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>            action_values <span class="op">=</span> [</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>                <span class="va">self</span>.bellman_backup(state, action, V_policy, gamma)</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> action <span class="kw">in</span> <span class="bu">range</span>(<span class="va">self</span>.num_actions)</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>            ]</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>            new_policy[state] <span class="op">=</span> np.argmax(action_values)</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> new_policy</span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> policy_iteration(<span class="va">self</span>, gamma: <span class="bu">float</span>, tol: <span class="bu">float</span> <span class="op">=</span> <span class="fl">1e-3</span>) <span class="op">-&gt;</span> RiverSwimResult:</span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>        <span class="co">r"""Perform policy iteration to find the optimal policy for the RiverSwim MDP.</span></span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a><span class="co">        The algorithm alternates between policy evaluation and policy improvement until</span></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a><span class="co">        convergence.</span></span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a><span class="co">            gamma (float): The discount factor.</span></span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a><span class="co">            tol (float, default: 1e-3): The tolerance for convergence in policy evaluation.</span></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a><span class="co">            result (RiverSwimResult): The optimal policy found by policy iteration.</span></span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a><span class="co">        Example:</span></span>
+<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; env = RiverSwimEnvr(Current.WEAK)</span></span>
+<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; result = env.policy_iteration(gamma=0.9)</span></span>
+<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> <span class="dv">0</span> <span class="op">&lt;=</span> gamma <span class="op">&lt;</span> <span class="dv">1</span>, <span class="st">'Discount factor must be in [0, 1).'</span></span>
+<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>        old_policy <span class="op">=</span> np.zeros(<span class="va">self</span>.num_states, dtype<span class="op">=</span>np.int8)</span>
+<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>            V_policy <span class="op">=</span> <span class="va">self</span>.policy_evaluation(old_policy, gamma, tol)</span>
+<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>            new_policy <span class="op">=</span> <span class="va">self</span>.policy_improvement(V_policy, gamma)</span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> np.array_equal(new_policy, old_policy):</span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>                <span class="cf">break</span></span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>            old_policy <span class="op">=</span> new_policy</span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> RiverSwimResult(policy<span class="op">=</span>new_policy, val_func<span class="op">=</span>V_policy)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 4(c) (8 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>在 <code>vi_and_pi.py</code> 中实现 <code>value_iteration</code>。返回最优价值函数和最优策略。</p>
+</div>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>value_iteration.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="value_iteration.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> value_iteration(<span class="va">self</span>, gamma: <span class="bu">float</span>, tol: <span class="bu">float</span> <span class="op">=</span> <span class="fl">1e-3</span>) <span class="op">-&gt;</span> RiverSwimResult:</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>        <span class="co">r"""Perform value iteration to find the optimal policy for the RiverSwim MDP.</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">        The algorithm iteratively updates the value function until convergence, and then</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">        derives the optimal policy from the final value function.</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">        .. math::</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">            Q(s, a) = R(s, a) + </span><span class="er">\</span><span class="co">gamma </span><span class="er">\</span><span class="co">sum_{s'} T(s, a, s') V(s')</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co">            V(s) = </span><span class="er">\</span><span class="co">max_a Q(s, a)</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co">            gamma (float): The discount factor.</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co">            tol (float, default: 1e-3): The tolerance for convergence in value iteration.</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="co">            result (RiverSwimResult): The optimal policy found by value iteration.</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="co">        Example:</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; env = RiverSwimEnvr(Current.WEAK)</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; result = env.value_iteration(gamma=0.9)</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> <span class="dv">0</span> <span class="op">&lt;=</span> gamma <span class="op">&lt;</span> <span class="dv">1</span>, <span class="st">'Discount factor must be in [0, 1).'</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>        old_V <span class="op">=</span> np.zeros(<span class="va">self</span>.num_states)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>            new_V <span class="op">=</span> np.array(</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>                [</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>                    <span class="bu">max</span>(</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>                        <span class="va">self</span>.bellman_backup(state, action, old_V, gamma)</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>                        <span class="cf">for</span> action <span class="kw">in</span> <span class="bu">range</span>(<span class="va">self</span>.num_actions)</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>                    )</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">for</span> state <span class="kw">in</span> <span class="bu">range</span>(<span class="va">self</span>.num_states)</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>                ]</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> np.<span class="bu">max</span>(np.<span class="bu">abs</span>(new_V <span class="op">-</span> old_V)) <span class="op">&lt;</span> tol:</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>                old_V <span class="op">=</span> new_V</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>                <span class="cf">break</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>            old_V <span class="op">=</span> new_V</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>        <span class="co"># One more policy improvement step to get the optimal policy.</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>        policy <span class="op">=</span> <span class="va">self</span>.policy_improvement(new_V, gamma)</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> RiverSwimResult(policy<span class="op">=</span>policy, val_func<span class="op">=</span>new_V)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 4(d) (5 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>在弱水流条件下对 RiverSwim 环境运行这两种方法，找出最大的折扣因子（精确到小数点后两位），使得一个从最左侧初始状态（图 2 中的状态 <span class="math inline">\(s_1\)</span>）出发的最优智能体不会逆流而上（即不向右移动）。利用你找到的数值，解释为什么这种行为是合理的。接下来，分别针对中等水流和强水流条件重复上述过程。请从定量和定性两个角度，描述并解释所得最优值及折扣因子的变化情况。</p>
+<p><strong>合理性检查：</strong>对于折扣因子 <span class="math inline">\(\gamma=0.99\)</span> 且弱水流的 RiverSwim 环境，当计算容差设为 0.001 时，最左侧状态（图 2 中的 <span class="math inline">\(s_1\)</span>）和最右侧状态（图 2 中的 <span class="math inline">\(s_6\)</span>）的价值分别为 30.328 和 36.859。VI 和 PI 算法得出的价值函数值应与上述数值的偏差在 0.001 以内。你可以利用这一点来验证你的实现。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 4(d)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>以 0.01 为步长枚举 <span class="math inline">\(\gamma\in\{0,0.01,\ldots,0.99\}\)</span>，在每种水流下运行策略迭代，并检查初始状态动作，结果如下表。<span class="math inline">\(V^*(s_1)\)</span> 和 <span class="math inline">\(V^*(s_6)\)</span> 采用较紧的迭代容差，数值四舍五入至六位小数。</p>
+<table class="caption-top table">
+<caption>表 4(d) RiverSwim MDP 中不同水流强度下的最优值函数和折扣因子</caption>
+<thead>
+<tr class="header">
+<th>水流</th>
+<th>最大 <span class="math inline">\(\gamma\)</span></th>
+<th><span class="math inline">\(V^*(s_1)\)</span></th>
+<th><span class="math inline">\(V^*(s_6)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>弱</td>
+<td>0.66</td>
+<td>0.014706</td>
+<td>1.955507</td>
+</tr>
+<tr class="even">
+<td>中</td>
+<td>0.77</td>
+<td>0.021739</td>
+<td>2.317324</td>
+</tr>
+<tr class="odd">
+<td>强</td>
+<td>0.93</td>
+<td>0.071429</td>
+<td>3.177108</td>
+</tr>
+</tbody>
+</table>
+<p>在上述折扣因子下，最优策略在 <span class="math inline">\(s_1\)</span> 始终选择 <code>LEFT</code>，每一步获得 0.005 的即时奖励。这一行为是合理的，因为向右游需要放弃当前确定的奖励，以换取未来到达 <span class="math inline">\(s_6\)</span> 后获得更高奖励的机会。当折扣因子较小时，智能体更重视即时奖励，因此倾向于留在 <span class="math inline">\(s_1\)</span> 并持续选择 <code>LEFT</code>。</p>
+<p>随着水流增强，中间状态成功向右移动的概率从 0.31 降低至 0.22，再降低至 0.13，使得到达右端高奖励状态更加困难。因此，智能体只有在折扣因子足够大、更加重视长期收益时，才愿意向右游。这解释了临界折扣因子从弱水流下的 0.66，逐渐增加到强水流下的 0.93。</p>
+<p>从定量角度看，三个临界折扣因子对应的 <span class="math inline">\(V(s_1)\)</span> 和 <span class="math inline">\(V(s_6)\)</span> 均逐渐增大。但由于不同水流条件对应的折扣因子也不同，价值函数的增加并不意味着更强的水流能够直接带来更高收益。总体而言，水流越强，智能体越难到达右端高奖励状态，因此需要更大的折扣因子才能使向右游成为最优选择。</p>
+<p>合理性验证：</p>
+<div id="50fcae61" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>run src<span class="op">/</span>test_riverswim.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-osband2013RiverSwim" class="csl-entry" role="listitem">
+Osband, Ian, Daniel Russo, and Benjamin Van Roy. 2013. <em>(More) Efficient Reinforcement Learning via Posterior Sampling</em>. <a href="https://arxiv.org/abs/1306.0940">https://arxiv.org/abs/1306.0940</a>.
+</div>
+<div id="ref-pan2022RewardHacking" class="csl-entry" role="listitem">
+Pan, Alexander, Kush Bhatia, and Jacob Steinhardt. 2022. <em>The Effects of Reward Misspecification: Mapping and Mitigating Misaligned Models</em>. <a href="https://arxiv.org/abs/2201.03544">https://arxiv.org/abs/2201.03544</a>.
+</div>
+<div id="ref-Strehl2008RiverSwim" class="csl-entry" role="listitem">
+Strehl, Alexander L., and Michael L. Littman. 2008. <span>“An Analysis of Model-Based Interval Estimation for Markov Decision Processes.”</span> <em>Journal of Computer and System Sciences</em> 74 (8): 1309–31. https://doi.org/<a href="https://doi.org/10.1016/j.jcss.2007.08.009">https://doi.org/10.1016/j.jcss.2007.08.009</a>.
+</div>
+</div></section></div></main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

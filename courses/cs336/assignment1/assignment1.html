@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="jshn9515">
+<meta name="dcterms.date" content="2026-07-17">
+
+<title>CS336 Assignment 1：从零实现一个小型语言模型</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="assignment1_files/libs/clipboard/clipboard.min.js"></script>
+<script src="assignment1_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="assignment1_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="assignment1_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="assignment1_files/libs/quarto-html/popper.min.js"></script>
+<script src="assignment1_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="assignment1_files/libs/quarto-html/anchor.min.js"></script>
+<link href="assignment1_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="assignment1_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="assignment1_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="assignment1_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="assignment1_files/libs/bootstrap/bootstrap-7a1ba01e1618e08d8f307002997fc2d6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">CS336 Assignment 1：从零实现一个小型语言模型</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>jshn9515 </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026-07-17</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">2026-08-11</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>本部分对应 Stanford CS336 Assignment 1：从零实现一个小型语言模型。</p>
+<p>CS336 Assignment 1 的目标是将前面章节介绍的 Attention、Transformer、BPE Tokenizer 和语言模型训练等内容真正组合起来，从零搭建一个完整的 GPT 风格语言模型训练流程。相比前面对各个模块的独立介绍，这一部分更加偏向工程实践。我们不仅需要实现模型本身，还需要完成 tokenizer、数据加载、训练循环、优化器以及模型评估等组件，并最终将它们连接成一套可以实际运行的训练系统。详细的作业要求可以参考课程提供的 <a href="cs336_assignment1_basics.pdf">cs336_assignment1_basics.pdf</a>。</p>
+<p>Assignment 1 涉及的主要组件已经实现于 <strong>dnnlpy</strong> 中，包括：</p>
+<ul>
+<li>BPE Tokenizer</li>
+<li>Transformer Decoder Block</li>
+<li>Multi-Head Causal Self-Attention</li>
+<li>LayerNorm / RMSNorm</li>
+<li>Feed-Forward Network</li>
+<li>GPT-style Language Model</li>
+<li>AdamW Optimizer</li>
+<li>Gradient Clipping</li>
+</ul>
+<p>其中，Transformer 相关组件位于 <code>dnnlpy.cs336.assignment1</code>，并尽可能复用 <code>dnnlpy.nn</code> 和 <code>dnnlpy.nn.functional</code> 中已有的基础实现；BPE Tokenizer 相关组件位于 <code>dnnlpy.tokenizers</code>，其中还提供了多种训练优化策略。</p>
+<p>需要说明的是，dnnlpy 中的实现与本文展示的教学实现并不完全相同。本文会尽量保留算法的核心步骤，以较直接的方式实现各个组件，重点在于理解其内部原理；dnnlpy 则在此基础上进一步进行了抽象和优化，提供更加完整的 API，同时也包含更多工程细节。因此，如果目的是理解算法和实现过程，建议优先阅读本文中的代码；如果希望直接复用这些组件，或者进一步研究更加完整的工程实现，可以参考 dnnlpy 中的版本。</p>
+<p>本文各节编号与 CS336 Assignment 1 PDF 中的问题编号保持一致，方便与原作业对应阅读。</p>
+<p>通过这一部分，可以进一步理解现代 LLM 的基本训练过程：</p>
+<ul>
+<li>BPE Tokenizer 如何把原始文本转换为模型输入；</li>
+<li>Transformer Decoder 如何完成 next-token prediction；</li>
+<li>Loss 如何通过反向传播驱动模型参数更新；</li>
+<li>优化器、gradient clipping 等组件如何参与训练；</li>
+<li>数据、模型、优化器和训练循环如何组织成完整的训练流程；</li>
+<li>如何训练并评估一个小型 GPT 风格语言模型。</li>
+</ul>
+<p>这是 CS336 五份作业中的第一份。后续作业会在此基础上继续讨论 LLM 训练工程、数据处理、scaling law、推理优化以及 post-training 等主题。</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>CS336 的整体难度较高，本部分更适合已经熟练掌握 Python，并具备一定深度学习基础的读者。建议在阅读之前先掌握 PyTorch 基础、Transformer 架构、BPE Tokenizer 以及语言模型训练的基本原理。相关内容可以参考前面的章节，也可以直接阅读 CS336 的课程资料。</li>
+<li>本部分代码建议使用 Python 3.14 或更高版本运行。实现中会使用较多现代 Python 语法和标准库特性，因此较新的 Python 版本可以简化部分代码实现。对于后续涉及性能优化的内容，Python 3.15 还提供了新的 profiling 模块，可以用于更加方便地进行性能分析。</li>
+</ol>
+</div>
+</div>
+<div id="62faa0ee" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> itertools <span class="im">as</span> it</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> Counter, defaultdict</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections.abc <span class="im">import</span> Iterable, Sequence</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> typing <span class="im">import</span> Self, override</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> dnnlpy</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> dnnlpy.cs336.assignment1 <span class="im">as</span> cs336</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> dnnlpy.models.gpt <span class="im">as</span> gpt</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> dnnlpy.nn <span class="im">as</span> dnn</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> dnnlpy.nn.functional <span class="im">as</span> dF</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> dnnlpy.optim <span class="im">as</span> dopt</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> dnnlpy.tokenizers <span class="im">as</span> dltk</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> IPython.display <span class="im">as</span> ipy</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> regex <span class="im">as</span> re</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch.nn <span class="im">as</span> nn</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> Pair <span class="op">=</span> <span class="bu">tuple</span>[<span class="bu">str</span>, <span class="bu">str</span>]</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> WordSymbols <span class="op">=</span> <span class="bu">tuple</span>[<span class="bu">str</span>, ...]</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>GPT2PATTERN <span class="op">=</span> re.<span class="bu">compile</span>(</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r"'</span>(?:<span class="pp">[sdmt]</span><span class="cf">|</span><span class="vs">ll</span><span class="cf">|</span><span class="vs">ve</span><span class="cf">|</span><span class="vs">re</span>)<span class="vs">"</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r'</span><span class="cf">|</span><span class="vs"> </span><span class="op">?</span><span class="ch">\p{L}</span><span class="op">+</span><span class="vs">'</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r'</span><span class="cf">|</span><span class="vs"> </span><span class="op">?</span><span class="ch">\p{N}</span><span class="op">+</span><span class="vs">'</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r'</span><span class="cf">|</span><span class="vs"> </span><span class="op">?</span><span class="pp">[^</span><span class="dv">\s</span><span class="ch">\p{L}\p{N}</span><span class="pp">]</span><span class="op">+</span><span class="vs">'</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r'</span><span class="cf">|</span><span class="dv">\s</span><span class="op">+</span><span class="ex">(</span><span class="fu">?!</span><span class="dv">\S</span><span class="ex">)</span><span class="vs">'</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="vs">r'</span><span class="cf">|</span><span class="dv">\s</span><span class="op">+</span><span class="vs">'</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'PyTorch version:'</span>, torch.__version__)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>PyTorch version: 2.14.1</code></pre>
+</div>
+</div>
+<section id="unicode" class="level2">
+<h2 class="anchored" data-anchor-id="unicode">2.1 Unicode</h2>
+<section id="problem-unicode1" class="level3">
+<h3 class="anchored" data-anchor-id="problem-unicode1">Problem (unicode1)</h3>
+<ol type="1">
+<li><code>chr(0)</code> 返回的是空字符（null character），对应的 Unicode 编码点为 <code>U+0000</code>.</li>
+<li>它的 <code>repr</code> 表示形式是可见的转义序列 <code>\x00</code>；但是直接使用 <code>print()</code> 输出时，会发送一个不可见的控制字符，因此通常不会在终端中显示任何内容。</li>
+<li>该字符可以存在于 Python 字符串内部，并且会被计入字符串长度。虽然它在显示时通常不可见，但它仍然是字符串中的一个有效字符。</li>
+</ol>
+<div id="dd3bb311" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>null <span class="op">=</span> <span class="bu">chr</span>(<span class="dv">0</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'repr(null):'</span>, <span class="bu">repr</span>(null))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'len(null):'</span>, <span class="bu">len</span>(null))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'ord(null):'</span>, <span class="bu">ord</span>(null))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>repr(null): '\x00'
+len(null): 1
+ord(null): 0</code></pre>
+</div>
+</div>
+</section>
+<section id="problem-unicode2" class="level3">
+<h3 class="anchored" data-anchor-id="problem-unicode2">Problem (unicode2)</h3>
+<ol type="1">
+<li>UTF-8 通常是更优的选择，因为它是基于字节的编码方式，对于以 ASCII 字符为主的文本更加紧凑，在 Web 环境中占据主导地位，并且不会像 UTF-16/UTF-32 在英文文本中那样频繁产生大量的零字节。</li>
+<li>如果逐个字节独立解码，会导致多字节字符解码失败。例如：<code>'é'.encode() = b'\xc3\xa9'</code>。但是，单独的 <code>b'\xc3'</code> 是一个不完整的 UTF-8 序列，无法被正确解码。</li>
+<li><code>b'\xc3\x28'</code> 是一个无效的 UTF-8 编码序列：<code>0xc3</code> 表示一个双字节 UTF-8 字符的起始字节，但是后面的 <code>0x28</code> 并不是合法的 UTF-8 续接字节（continuation byte）。因此，该字节序列无法被解析为有效的 UTF-8 字符。</li>
+</ol>
+<div id="14e1eddd" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>encoded <span class="op">=</span> <span class="st">'é'</span>.encode(<span class="st">'utf-8'</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    [<span class="bu">bytes</span>([byte]).decode(<span class="st">'utf-8'</span>) <span class="cf">for</span> byte <span class="kw">in</span> encoded]</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">UnicodeDecodeError</span> <span class="im">as</span> err:</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">'UnicodeDecodeError:'</span>, err)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">b'</span><span class="ch">\xc3\x28</span><span class="st">'</span>.decode(<span class="st">'utf-8'</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">UnicodeDecodeError</span> <span class="im">as</span> err:</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">'UnicodeDecodeError:'</span>, err)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc3 in position 0: unexpected end of data
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc3 in position 0: invalid continuation byte</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="bpe-tokenizer-training" class="level2">
+<h2 class="anchored" data-anchor-id="bpe-tokenizer-training">2.4 BPE Tokenizer Training</h2>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.tokenizers.BPETrainer 中实现。</strong></p>
+</blockquote>
+<p>在整个 LLM 训练流程中，BPE Tokenizer 位于原始文本和语言模型之间。模型本身并不能直接处理字符串，而是接收一串离散的 token ID。因此，在开始训练 Transformer 之前，我们需要先从训练语料中学习一套 tokenizer，将文本转换为 token，再映射成模型使用的整数 ID。</p>
+<p>BPE 的作用，就是从语料中自动学习这套词表和 merge rules。训练完成后，同一套 tokenizer 会同时用于训练数据预处理、模型输入构造以及后续推理阶段的文本编码和解码。换句话说，tokenizer 决定了模型最终看到的基本序列单位，也直接影响序列长度、词表大小以及后续 embedding 层的规模。</p>
+<p>因此，<code>train_bpe</code> 是整个语言模型训练流程中非常靠前的一步：</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/bpe-tokenizer-training.svg" class="img-fluid figure-img" style="width:85.0%"></p>
+<figcaption>图 2.4.1 BPE 在语言模型训练流程中的位置</figcaption>
+</figure>
+</div>
+<p>本题的目标就是从训练语料中学习 BPE vocabulary 和 merge rules，为后面的语言模型训练准备 tokenizer。</p>
+<section id="预备bpe-算法回顾" class="level3">
+<h3 class="anchored" data-anchor-id="预备bpe-算法回顾">预备：BPE 算法回顾</h3>
+<p>在第 19 章，我们已经介绍过 BPE（Byte Pair Encoding）的基本原理。这里简单回顾一下后面实现会用到的训练流程。</p>
+<p>BPE 首先将语料划分成若干 pre-token，并统计每个 pre-token 的出现频率。随后，在每个 pre-token 内部统计相邻 token pair 的加权频率：</p>
+<p><span class="math display">\[
+c(p)=\sum_w f(w)n_w(p)
+\]</span></p>
+<p>其中，<span class="math inline">\(f(w)\)</span> 表示 pre-token <span class="math inline">\(w\)</span> 在语料中的出现次数，<span class="math inline">\(n_w(p)\)</span> 表示 pair <span class="math inline">\(p\)</span> 在 <span class="math inline">\(w\)</span> 中出现的次数。</p>
+<p>BPE 在每一轮训练选择频率最高的 pair，将它合并成一个新的 token，加入 vocabulary，并保存对应的 merge rule，然后更新受到这次 merge 影响的 token 序列和 pair frequency。不断重复这一过程，直到达到目标 <code>vocab_size</code>，或者已经没有满足 <code>min_frequency</code> 的 pair。</p>
+<p>例如，假设 pre-token <code>banana</code> 在语料中出现了 2 次，初始 token 序列为：</p>
+<pre class="text"><code>(b, a, n, a, n, a), frequency = 2</code></pre>
+<p>可以看到，<code>(a, n)</code> 在一个 <code>banana</code> 中出现两次，因此它对 <code>(a, n)</code> 全局频率的贡献为：</p>
+<p><span class="math display">\[
+2 \times 2 = 4
+\]</span></p>
+<p>如果当前选择合并 <code>(a, n)</code>，那么合并之后：</p>
+<pre class="text"><code>(b, a, n, a, n, a)</code></pre>
+<p>会变成：</p>
+<pre class="text"><code>(b, an, an, a)</code></pre>
+<p>接下来重新统计受到影响的 pair，再继续选择下一组需要合并的 pair。</p>
+<p>后面的几个不同版本的 BPE 实现都会遵循这一套基本流程。它们之间的区别主要在于如何统计 pair frequency、如何更新受到 merge 影响的 pair，以及如何减少重复扫描。</p>
+<p>不过，在开始实现 BPE 之前，需要先说明两个本文和 CS336 Assignment 1 不完全相同的地方。</p>
+<section id="byte-的表示方式" class="level4">
+<h4 class="anchored" data-anchor-id="byte-的表示方式"><strong>1. Byte 的表示方式</strong></h4>
+<p>CS336 直接使用 raw bytes 表示 BPE token。文本经过 pre-tokenization 之后会被编码成 UTF-8 bytes，后续的 pair 统计和 merge 也直接作用在 bytes 上：</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/bpe-byte-pipeline.svg" class="img-fluid figure-img" style="width:65.0%"></p>
+<figcaption>图 2.4.2 BPE 流程</figcaption>
+</figure>
+</div>
+<p>本文则采用与 GPT-2 / HF Tokenizers 库一致的表示方式。在得到 UTF-8 bytes 之后，会额外进行一次 <strong>byte-to-Unicode mapping</strong>，将 256 个 byte 一一映射成对应的 Unicode 代理字符：</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/bpe-byte-to-unicode-pipeline.svg" class="img-fluid figure-img" style="width:90.0%"></p>
+<figcaption>图 2.4.3 BPE bytes-to-Unicode 流程</figcaption>
+</figure>
+</div>
+<p>例如，对于一个 byte <code>&lt;space&gt;</code>，在 Hugging Face / GPT-2 风格的 byte-level tokenizer 中，并不直接以 <code>&lt;space&gt;</code> 参与 BPE，而是先被映射为 Unicode 字符 <code>Ġ</code>。这样，所有 byte 都可以用普通 Unicode 字符表示，后续的 pair 统计和 merge 就可以直接使用字符串完成，而不需要额外处理 bytes。因此，在 GPT-2 一类 tokenizer 的词表里经常可以看到：</p>
+<pre class="text"><code>Ġthe, Ġhello, Ġworld</code></pre>
+<p>这里的 <code>Ġ</code> 并不是原始文本中的字符，而只是空格 byte 的代理表示。</p>
+<p>这个映射是一一对应且可逆的，因此它不会改变 byte-level BPE 的核心算法。两种实现本质上处理的是相同的 byte 信息，只是代码中的 token 表示不同：</p>
+<ul>
+<li>CS336 使用 raw bytes；</li>
+<li>本文使用 byte-to-Unicode 映射后的 str。</li>
+</ul>
+<p>这样做的好处是，后面的 vocabulary、pair 和 merge rule 都可以直接使用 Python 字符串表示，而不用来回 encode 和 decode bytes。对于大多数 Python 代码来说，直接操作字符串比操作 bytes 更加方便，也更方便打印和调试。</p>
+</section>
+<section id="tie-break-规则" class="level4">
+<h4 class="anchored" data-anchor-id="tie-break-规则"><strong>2. Tie-break 规则</strong></h4>
+<p>另一个区别是 pair frequency 相同时的 tie-break 规则。</p>
+<p>CS336 Assignment 1 要求：如果多个 pair 的 frequency 相同，<strong>优先选择字典序更大的 pair</strong>。例如：</p>
+<pre class="text"><code>(a, b), (c, d), frequency = 5</code></pre>
+<p>当两者 frequency 相同时，会优先选择 <code>(c, d)</code> 进行 merge。</p>
+<p>而本文的 BPE 实现更接近 Hugging Face 的行为：当 frequency 相同时，会比较 pair 中两个 token 对应的 token ID，并优先选择字典序更小的 token ID pair。</p>
+<p>例如，假设 vocabulary 是：</p>
+<pre class="text"><code>{'a': 3, 'b': 7, 'c': 4, 'd': 1}</code></pre>
+<p>当前有两个 pair，频率都是 10：</p>
+<pre class="text"><code>(a, b), (c, d), frequency = 10</code></pre>
+<p>那么会优先选择 <code>(3, 7)</code> 进行合并，因为 <code>(3, 7)</code> 在排序中小于 <code>(4, 1)</code>。需要注意，这里比较的是 token ID，而不是 token 字符串本身。</p>
+<p>因此，后面虽然会沿着 CS336 的思路一步一步实现并优化 BPE trainer，但本文并不是对 Assignment 1 的严格实现。BPE 的训练逻辑保持一致，但 byte 的内部表示和 tie-break 规则采用了更接近 GPT-2 / Hugging Face 的设计。</p>
+<p>下一节我们先实现这套 byte-level 表示所需要的 <code>ByteLevelPreTokenizer</code> 和 <code>ByteLevelDecoder</code>。</p>
+</section>
+</section>
+<section id="预备pre-tokenizer-和-decoder" class="level3">
+<h3 class="anchored" data-anchor-id="预备pre-tokenizer-和-decoder">预备：Pre-Tokenizer 和 Decoder</h3>
+<p>前面我们已经确定了本文采用的 byte-level 表示方式。接下来，在真正实现 BPE trainer 之前，还需要先准备两个组件：<code>PreTokenizer</code> 和 <code>Decoder</code>。</p>
+<p>Pre-tokenizer 的作用是<strong>在 BPE 之前先给文本划定边界</strong>。如果直接把整段文本作为一个连续序列交给 BPE，那么 merge 可以发生在任意相邻位置，包括不同单词、标点甚至不同文本结构之间（例如文字和代码）。Pre-tokenizer 会先按照一定规则把文本划分成若干 pre-token，后续的 BPE 只在每个 pre-token 内部进行，不会跨越这些边界。</p>
+<p>最简单的做法是按照空格和标点符号进行切分，但这种规则比较粗糙，也很难统一处理缩写、数字、连续标点以及不同语言的文本。这里我们采用 GPT-2 使用的正则表达式进行 pre-tokenization。原始文本首先会被划分成若干 pre-token，然后每个 pre-token 再转换成前面介绍的 byte-level Unicode 表示，交给后续的 BPE 处理。</p>
+<p>因此，这里的 <code>ByteLevelPreTokenizer</code> 主要完成两件事情：</p>
+<ol type="1">
+<li>使用 GPT-2 的正则表达式划分 pre-token；</li>
+<li>将每个 pre-token 转换成 byte-level Unicode 表示。</li>
+</ol>
+<p>实现如下：</p>
+<div id="41f8652f" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ByteLevelPreTokenizer(dltk.PreTokenizer):</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""A simple byte-level pre-tokenizer for BPE training."""</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">@override</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> pre_tokenize(<span class="va">self</span>, text: <span class="bu">str</span>) <span class="op">-&gt;</span> Iterable[<span class="bu">str</span>]:</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Pre-tokenize the input text into byte-level Unicode tokens.</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="co">            text (str): The input text to be pre-tokenized.</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="co">        Yields:</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="co">            toekn (str): Byte-level Unicode tokens extracted from the input text.</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="co">        Examples:</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; pre_tokenizer = ByteLevelPreTokenizer()</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; list(pre_tokenizer.pre_tokenize('Hello, 世界!'))</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="co">            ['Hello', ',', 'Ġä¸ĸçķĮ', '!']</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> token <span class="kw">in</span> GPT2PATTERN.findall(text):</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">yield</span> dltk.bytes_to_unicode(token)</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">@staticmethod</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> alphabet() <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">str</span>]:</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Return the list of all possible byte-level Unicode characters.</span></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a><span class="co">            alphabet (list[str]): A list of all 256 byte-level Unicode characters.</span></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a><span class="co">        Examples:</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; alphabet = ByteLevelPreTokenizer.alphabet()</span></span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; len(alphabet)</span></span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a><span class="co">            256</span></span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; alphabet[:5]</span></span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a><span class="co">            ['!', '"', '#', '$', '%']</span></span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">list</span>(dltk.BYTES_TO_UNICODE.values())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>pre_tokenize()</code> 首先通过 <code>GPT2PATTERN</code> 找到所有 pre-token，然后调用：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>dltk.bytes_to_unicode(token)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>将每个 pre-token 转换成 byte-level Unicode 表示。这样，从这一层开始，后面的 BPE trainer 就只需要处理普通的 Python <code>str</code>，不需要再关心 UTF-8 编码和 byte-to-Unicode 映射的细节。</p>
+<p><code>alphabet()</code> 则返回所有 256 个 byte 对应的 Unicode 代理字符：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="at">@staticmethod</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> alphabet() <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">str</span>]:</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">list</span>(dltk.BYTES_TO_UNICODE.values())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>这些字符会作为 BPE 的初始 alphabet。在训练 tokenizer 时，可以通过：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>initial_alphabet <span class="op">=</span> dltk.ByteLevelPreTokenizer.alphabet()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>将它们加入初始 vocabulary。</p>
+<p>与 pre-tokenizer 相对应，我们还需要一个 <code>Decoder</code>。</p>
+<p>BPE 最终得到的 token 使用的是 byte-level Unicode 表示，因此不能直接把这些 token 当作最终文本返回。Decoder 需要把这个过程反过来：先把 token 拼接起来，再将 Unicode 代理字符恢复成原始 bytes，最后通过 UTF-8 解码得到普通字符串。</p>
+<p>实现如下：</p>
+<div id="8d1d074b" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ByteLevelDecoder(dltk.Decoder):</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""A simple byte-level decoder for BPE training."""</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">@override</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> decode(<span class="va">self</span>, tokens: <span class="bu">list</span>[<span class="bu">str</span>]) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Decode a list of byte-level Unicode tokens back into a string.</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="co">            tokens (list[str]): A list of byte-level Unicode tokens to be decoded.</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="co">            text (str): The decoded string obtained from the input tokens.</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="co">        Examples:</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; decoder = ByteLevelDecoder()</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; tokens = ['Hello', ',', 'Ġä¸ĸçķĮ', '!']</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; decoder.decode(tokens)</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="co">            'Hello, 世界!'</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>        text <span class="op">=</span> <span class="st">''</span>.join(tokens)</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>        text <span class="op">=</span> dltk.unicode_to_bytes(text)</span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> text.decode(<span class="st">'utf-8'</span>, errors<span class="op">=</span><span class="st">'replace'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>这里首先通过：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">''</span>.join(tokens)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>将多个 token 拼接回完整的 byte-level Unicode 字符串，然后：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>dltk.unicode_to_bytes(text)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>执行前面 byte-to-Unicode 映射的逆过程，恢复原始 bytes。最后使用 UTF-8 解码，就可以得到普通文本。</p>
+<p>下面用一个简单的例子验证 pre-tokenizer 和 decoder：</p>
+<div id="2b55bbbc" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>pre_tokenizer <span class="op">=</span> ByteLevelPreTokenizer()</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>decoder <span class="op">=</span> ByteLevelDecoder()</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>pre_tokens <span class="op">=</span> <span class="bu">list</span>(pre_tokenizer.pre_tokenize(<span class="st">'Hello, 世界!'</span>))</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Pre-tokens:'</span>, pre_tokens)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Decoded:'</span>, decoder.decode(pre_tokens))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Pre-tokens: ['Hello', ',', 'Ġä¸ĸçķĮ', '!']
+Decoded: Hello, 世界!</code></pre>
+</div>
+</div>
+<p>这里还没有执行任何 BPE merge，只是在验证 byte-level 表示能否正确完成 round trip：</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/tokenizer-decoder-round-trip.svg" class="img-fluid figure-img" style="width:85.0%"></p>
+<figcaption>图 2.4.4 BPE Round Trip</figcaption>
+</figure>
+</div>
+<p>如果实现正确，最终解码结果应该重新得到原始的：</p>
+<pre class="text"><code>Hello, 世界!</code></pre>
+<p>有了这两个组件之后，后面的 BPE trainer 就可以专注于 pair frequency 和 merge 本身，而不需要再处理文本划分、UTF-8 编码以及最终的文本恢复。</p>
+</section>
+<section id="预备如何阅读-profile-报告" class="level3">
+<h3 class="anchored" data-anchor-id="预备如何阅读-profile-报告">预备：如何阅读 profile 报告</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>从 Python 3.15 起，引入了一个新的 <code>profiling</code> 模块，提供了更现代的性能分析工具 Tachyon [<a href="https://peps.python.org/pep-0799/">PEP 799</a>]。</p>
+<p>旧版本的 <code>cProfile</code> 把每次函数调用和调用时间都记录下来，这样虽然能确定性地统计每个函数的调用次数和耗时，但在高频调用的函数中会产生较大的性能开销。相比之下，Tachyon 采用采样式分析，通过定期采样程序的调用栈来估计各个函数的耗时分布，从而大幅降低了运行开销。此外，它还支持采样式分析、火焰图生成以及多进程跟踪等功能。</p>
+<p>本节所有的 profile 分析示例都使用了 <code>profiling</code> 模块。如果你使用的是 Python 3.14 或更早版本，可以使用 <code>cProfile</code> 来生成性能报告。但 <code>cProfile</code> 在多线程环境下的统计有很大误差，并且可能改变锁的竞争模式，从而影响程序的性能表现。因此，建议尽量使用 Python 3.15 或更高版本，并使用 <code>profiling</code> 模块进行性能分析。</p>
+</div>
+</div>
+<p>拿到 profile 报告之后，不要只看排在最前面的函数。更重要的是先找到真正占用时间的部分，再判断这些时间究竟花在函数本身，还是花在它调用的其他函数中。Tachyon 支持生成火焰图（flamegraph）和热力图（heatmap），可以帮助我们直观地看到程序的性能瓶颈。火焰图中，每个矩形表示一个函数调用，矩形越宽，表示程序越多时间处于这个调用栈中，矩形层级则表示函数之间的调用关系。逐行 heatmap 则可以进一步定位一个函数内部究竟是哪几行代码最耗时。</p>
+<p>一个典型的火焰图如下：</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/flamegraph.png" class="img-fluid figure-img"></p>
+<figcaption>图 2.4.1.1 火焰图示例</figcaption>
+</figure>
+</div>
+<p>一个典型的热力图如下：</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/heatmap.png" class="img-fluid figure-img"></p>
+<figcaption>图 2.4.1.2 热力图示例</figcaption>
+</figure>
+</div>
+<p>通常我们可以重点关注下面几个指标：</p>
+<ul>
+<li><strong>nsamples</strong>：采样次数，表示在 profiling 过程中，程序有多少次被采样到与这个函数相关。通常会区分 direct nsamples 和 cumulative nsamples：前者表示采样时程序正在直接执行这个函数本身，后者表示采样时这个函数出现在当前调用栈中，也就是包括它自身以及它调用下去的函数。如果一个函数的 cumulative nsamples 很高，说明程序在运行过程中有很大一部分时间都经过这条调用路径。</li>
+<li><strong>tottime</strong>：函数自身执行所消耗的时间，不包含它调用的其他函数。如果一个函数的 <code>tottime</code> 很高，说明主要时间直接花在这个函数内部，例如循环、查找、对象创建或数值计算等操作。</li>
+<li><strong>cumtime</strong>：函数自身以及它调用的其他函数一共消耗的累计时间。如果一个函数的 <code>cumtime</code> 很高，但 <code>tottime</code> 很低，说明它本身可能只是一个上层入口，真正耗时的操作主要发生在它调用的其他函数中。</li>
+<li><strong>direct/cumulative ratio</strong>：direct samples 与 cumulative samples 的比值，也可以近似理解为 <code>tottime / cumtime</code>。如果这个比值接近 1.0，说明累计耗时几乎都发生在函数自身，瓶颈主要就在这个函数内部；如果这个比值接近 0.0，说明函数自身并不耗时，主要时间花在它调用的下层函数中。</li>
+<li><strong>call magnification</strong>：表示一个上层调用在向下执行时，会放大出多少下层调用或栈活动。这个值越大，说明一次函数调用会进一步触发大量重复工作，通常意味着内部存在循环、递归或批量调用。例如一个函数每执行一次都会在循环中调用另一个函数 100 次，那么对应的 call magnification 就会比较大。它主要反映的是调用结构的放大程度，而不是函数本身消耗了多少时间。</li>
+</ul>
+<p>因此，看 profile 结果时可以先按照 <code>tottime</code> 或 <code>cumtime</code> 排序找到热点，然后再顺着调用关系继续向下看。</p>
+<p>在 Python 3.15 及以上版本，我们可以生成火焰图：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> profiling.sampling run <span class="at">--flamegraph</span> <span class="at">-o</span> profile.html train_bpe.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>如果加入 <code>--opcodes</code>：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> profiling.sampling run <span class="at">--opcodes</span> <span class="at">--flamegraph</span> <span class="at">-o</span> profile.html train_bpe.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>还可以进一步观察 Python 字节码的执行情况。</p>
+<p>这里会看到一些平时在 <code>dis.dis()</code> 结果中不一定直接出现的指令，例如 <code>LOAD_ATTR_INSTANCE_VALUE</code>。这些是 CPython 在运行过程中生成的 specialized instruction。这是在 Python 3.11 [<a href="https://peps.python.org/pep-0659/">PEP 659</a>] 中引入的一种自适应解释器机制。简单来说，就是解释器会根据程序实际运行时遇到的数据类型和访问模式，对一些经常执行的字节码进行专门优化。</p>
+<p>例如，运行一个运算 <code>a + b</code>，解释器最初会使用通用的 <code>BINARY_OP</code> 指令来处理各种类型的加法操作（因为 <code>a</code> 和 <code>b</code> 可能是 <code>int</code>，<code>float</code>，<code>str</code>，甚至是 <code>list</code>）。但如果在运行过程中发现 <code>a</code> 和 <code>b</code> 几乎总是整数类型，解释器可能会将 <code>BINARY_OP</code> 替换为一个专门处理整数加法的指令（例如 <code>BINARY_OP_ADD_INT</code>），从而提高执行效率。因此，在 profile 中看到这些 specialized opcode，并不是源代码发生了变化，而是 CPython 根据程序运行时的情况自动选择了更快的执行路径。</p>
+<p>当然，对于我们的 BPE 实现来说，一开始并不需要深入研究这些字节码细节。通常先通过 self time、total time 和火焰图找到算法层面的热点，就已经能够发现大部分性能问题。只有当 Python 层面的数据结构和算法已经优化得比较充分之后，opcode 级别的分析才会更有意义。</p>
+<p>在 Python 3.14 及以下版本，我们可以使用 <code>cProfile</code> 生成一个最基本的性能报告。相比于 Tachyon，<code>cProfile</code> 的报告旧比较简陋，只提供了最基础的函数调用次数和耗时统计。下面是一个简单的示例：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> cProfile <span class="at">-s</span> cumulative train_bpe.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>这里使用 <code>cumulative</code> 排序，可以优先看到累计耗时最高的函数。</p>
+<p>需要注意的是，profile 中的时间不一定等于程序实际运行的 wall-clock time。尤其是在多线程或多进程程序中，不同线程或 worker 消耗的 CPU 时间可能会被分别统计，因此累计时间甚至可能超过程序实际运行时间。阅读这类报告时，需要结合 profiler 的统计方式一起判断。</p>
+<p>理解完怎么看 profile 之后，我们就可以开始分析 BPE Tokenizer 的训练过程了。</p>
+</section>
+<section id="bpe-version-1原始-bpe-实现" class="level3">
+<h3 class="anchored" data-anchor-id="bpe-version-1原始-bpe-实现">BPE Version 1：原始 BPE 实现</h3>
+<p>首先，我们实现一个最原始的 BPE，作为后续优化版本的 baseline。代码继承自 <code>TraditionalTokenizer</code> 基类，它负责 vocab、unknown token、special token 以及 token 和 ID 之间的查询，因此我们只需要关注 BPE 本身的训练和编码逻辑。</p>
+<p>这个版本采用最直接的实现方式：每完成一次 merge，都重新扫描所有 pre-token 并重新统计所有 pair，不使用 heap、倒排索引、增量更新、并行处理或缓存。虽然效率不高，但算法流程最清晰，也方便后面逐步分析每一种优化到底解决了什么问题。<code>TraditionalTokenizer</code> 的具体实现可以在 <code>dnnlpy</code> 中找到。</p>
+<div id="72c18951" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>BPE Tokenizer v1</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> BPETokenizerV1(dltk.TraditionalTokenizer):</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""A naive byte-pair encoding tokenizer for teaching the BPE algorithm."""</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>,</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>        vocab: <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">int</span>] <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>        merges: <span class="bu">list</span>[Pair] <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>        unk_token: <span class="bu">str</span> <span class="op">=</span> <span class="st">'&lt;unk&gt;'</span>,</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>        special_tokens: <span class="bu">list</span>[<span class="bu">str</span>] <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>    ):</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Initialize the BPE tokenizer with vocabulary and merge rules.</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a><span class="co">            vocab (dict[str, int], optional): A dictionary mapping tokens to their</span></span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a><span class="co">                corresponding IDs.</span></span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a><span class="co">            merges (list[Pair], optional): A list of token pairs to be merged.</span></span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a><span class="co">            unk_token (str, default: '</span><span class="ch">\\</span><span class="co">&lt;unk&gt;'): The token to use for unknown tokens.</span></span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a><span class="co">            special_tokens (list[str], optional): A list of special tokens to be added to</span></span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a><span class="co">                the vocabulary.</span></span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(vocab, unk_token)</span>
+<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.merges <span class="op">=</span> merges <span class="kw">or</span> []</span>
+<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.merge_ranks <span class="op">=</span> {pair: rank <span class="cf">for</span> rank, pair <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="va">self</span>.merges)}</span>
+<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-25"><a href="#cb27-25" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.pre_tokenizer <span class="op">=</span> ByteLevelPreTokenizer()</span>
+<span id="cb27-26"><a href="#cb27-26" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.decoder <span class="op">=</span> ByteLevelDecoder()</span>
+<span id="cb27-27"><a href="#cb27-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-28"><a href="#cb27-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> special_tokens <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb27-29"><a href="#cb27-29" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.add_special_tokens(special_tokens)</span>
+<span id="cb27-30"><a href="#cb27-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-31"><a href="#cb27-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">@override</span></span>
+<span id="cb27-32"><a href="#cb27-32" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> train(</span>
+<span id="cb27-33"><a href="#cb27-33" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>,</span>
+<span id="cb27-34"><a href="#cb27-34" aria-hidden="true" tabindex="-1"></a>        text: <span class="bu">str</span> <span class="op">|</span> <span class="bu">list</span>[<span class="bu">str</span>],</span>
+<span id="cb27-35"><a href="#cb27-35" aria-hidden="true" tabindex="-1"></a>        vocab_size: <span class="bu">int</span> <span class="op">=</span> <span class="dv">100</span>,</span>
+<span id="cb27-36"><a href="#cb27-36" aria-hidden="true" tabindex="-1"></a>        min_frequency: <span class="bu">int</span> <span class="op">=</span> <span class="dv">0</span>,</span>
+<span id="cb27-37"><a href="#cb27-37" aria-hidden="true" tabindex="-1"></a>        initial_alphabet: <span class="bu">list</span>[<span class="bu">str</span>] <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb27-38"><a href="#cb27-38" aria-hidden="true" tabindex="-1"></a>        unk_token: <span class="bu">str</span> <span class="op">=</span> <span class="st">'&lt;unk&gt;'</span>,</span>
+<span id="cb27-39"><a href="#cb27-39" aria-hidden="true" tabindex="-1"></a>        special_tokens: <span class="bu">list</span>[<span class="bu">str</span>] <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb27-40"><a href="#cb27-40" aria-hidden="true" tabindex="-1"></a>    ) <span class="op">-&gt;</span> Self:</span>
+<span id="cb27-41"><a href="#cb27-41" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Train BPE by recounting every pair after every merge.</span></span>
+<span id="cb27-42"><a href="#cb27-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-43"><a href="#cb27-43" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb27-44"><a href="#cb27-44" aria-hidden="true" tabindex="-1"></a><span class="co">            text (str | list[str]): The input text or a list of documents to train on.</span></span>
+<span id="cb27-45"><a href="#cb27-45" aria-hidden="true" tabindex="-1"></a><span class="co">            vocab_size (int, default: 100): The maximum size of the vocabulary.</span></span>
+<span id="cb27-46"><a href="#cb27-46" aria-hidden="true" tabindex="-1"></a><span class="co">            min_frequency (int, default: 0): The minimum frequency for a pair to be merged.</span></span>
+<span id="cb27-47"><a href="#cb27-47" aria-hidden="true" tabindex="-1"></a><span class="co">            initial_alphabet (list[str], optional): A list of initial alphabet characters</span></span>
+<span id="cb27-48"><a href="#cb27-48" aria-hidden="true" tabindex="-1"></a><span class="co">                to include in the vocabulary.</span></span>
+<span id="cb27-49"><a href="#cb27-49" aria-hidden="true" tabindex="-1"></a><span class="co">            unk_token (str, default: '</span><span class="ch">\\</span><span class="co">&lt;unk&gt;'): The token to use for unknown tokens.</span></span>
+<span id="cb27-50"><a href="#cb27-50" aria-hidden="true" tabindex="-1"></a><span class="co">            special_tokens (list[str], optional): A list of special tokens to be added to</span></span>
+<span id="cb27-51"><a href="#cb27-51" aria-hidden="true" tabindex="-1"></a><span class="co">                the vocabulary.</span></span>
+<span id="cb27-52"><a href="#cb27-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-53"><a href="#cb27-53" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb27-54"><a href="#cb27-54" aria-hidden="true" tabindex="-1"></a><span class="co">            self (BPETokenizerV1): The trained tokenizer instance.</span></span>
+<span id="cb27-55"><a href="#cb27-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-56"><a href="#cb27-56" aria-hidden="true" tabindex="-1"></a><span class="co">        Raises:</span></span>
+<span id="cb27-57"><a href="#cb27-57" aria-hidden="true" tabindex="-1"></a><span class="co">            AssertionError: If `vocab_size` is less than 1.</span></span>
+<span id="cb27-58"><a href="#cb27-58" aria-hidden="true" tabindex="-1"></a><span class="co">            AssertionError: If `min_frequency` is negative.</span></span>
+<span id="cb27-59"><a href="#cb27-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-60"><a href="#cb27-60" aria-hidden="true" tabindex="-1"></a><span class="co">        Examples:</span></span>
+<span id="cb27-61"><a href="#cb27-61" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; tokenizer = BPETokenizerV1()</span></span>
+<span id="cb27-62"><a href="#cb27-62" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; tokenizer.train(['Hello world!'], vocab_size=10)</span></span>
+<span id="cb27-63"><a href="#cb27-63" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; print(tokenizer)</span></span>
+<span id="cb27-64"><a href="#cb27-64" aria-hidden="true" tabindex="-1"></a><span class="co">            BPETokenizerV1(</span></span>
+<span id="cb27-65"><a href="#cb27-65" aria-hidden="true" tabindex="-1"></a><span class="co">                vocab_size=10,</span></span>
+<span id="cb27-66"><a href="#cb27-66" aria-hidden="true" tabindex="-1"></a><span class="co">                unk_token='&lt;unk&gt;',</span></span>
+<span id="cb27-67"><a href="#cb27-67" aria-hidden="true" tabindex="-1"></a><span class="co">                special_tokens=['&lt;unk&gt;'],</span></span>
+<span id="cb27-68"><a href="#cb27-68" aria-hidden="true" tabindex="-1"></a><span class="co">            )</span></span>
+<span id="cb27-69"><a href="#cb27-69" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb27-70"><a href="#cb27-70" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> vocab_size <span class="op">&lt;</span> <span class="dv">1</span>:</span>
+<span id="cb27-71"><a href="#cb27-71" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">AssertionError</span>(<span class="st">'`vocab_size` must be at least 1.'</span>)</span>
+<span id="cb27-72"><a href="#cb27-72" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> min_frequency <span class="op">&lt;</span> <span class="dv">0</span>:</span>
+<span id="cb27-73"><a href="#cb27-73" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">AssertionError</span>(<span class="st">'`min_frequency` must be non-negative.'</span>)</span>
+<span id="cb27-74"><a href="#cb27-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-75"><a href="#cb27-75" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">isinstance</span>(text, <span class="bu">str</span>):</span>
+<span id="cb27-76"><a href="#cb27-76" aria-hidden="true" tabindex="-1"></a>            text <span class="op">=</span> [text]</span>
+<span id="cb27-77"><a href="#cb27-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-78"><a href="#cb27-78" aria-hidden="true" tabindex="-1"></a>        special_tokens <span class="op">=</span> special_tokens <span class="kw">or</span> []</span>
+<span id="cb27-79"><a href="#cb27-79" aria-hidden="true" tabindex="-1"></a>        special_tokens <span class="op">=</span> <span class="bu">list</span>(<span class="bu">dict</span>.fromkeys([unk_token, <span class="op">*</span>special_tokens]))</span>
+<span id="cb27-80"><a href="#cb27-80" aria-hidden="true" tabindex="-1"></a>        word_counts <span class="op">=</span> Counter()</span>
+<span id="cb27-81"><a href="#cb27-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-82"><a href="#cb27-82" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> story <span class="kw">in</span> text:</span>
+<span id="cb27-83"><a href="#cb27-83" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> piece, is_special <span class="kw">in</span> <span class="va">self</span>._split_special_tokens(story, special_tokens):</span>
+<span id="cb27-84"><a href="#cb27-84" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> is_special:</span>
+<span id="cb27-85"><a href="#cb27-85" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">continue</span></span>
+<span id="cb27-86"><a href="#cb27-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-87"><a href="#cb27-87" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> token <span class="kw">in</span> <span class="va">self</span>.pre_tokenizer.pre_tokenize(piece):</span>
+<span id="cb27-88"><a href="#cb27-88" aria-hidden="true" tabindex="-1"></a>                    word_counts[token] <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb27-89"><a href="#cb27-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-90"><a href="#cb27-90" aria-hidden="true" tabindex="-1"></a>        sorted_word_counts <span class="op">=</span> <span class="bu">sorted</span>(word_counts.items())</span>
+<span id="cb27-91"><a href="#cb27-91" aria-hidden="true" tabindex="-1"></a>        word_symbols <span class="op">=</span> [<span class="bu">tuple</span>(word) <span class="cf">for</span> word, _ <span class="kw">in</span> sorted_word_counts]</span>
+<span id="cb27-92"><a href="#cb27-92" aria-hidden="true" tabindex="-1"></a>        word_freqs <span class="op">=</span> [frequency <span class="cf">for</span> _, frequency <span class="kw">in</span> sorted_word_counts]</span>
+<span id="cb27-93"><a href="#cb27-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-94"><a href="#cb27-94" aria-hidden="true" tabindex="-1"></a>        alphabet <span class="op">=</span> {char <span class="cf">for</span> word <span class="kw">in</span> word_counts <span class="cf">for</span> char <span class="kw">in</span> word}</span>
+<span id="cb27-95"><a href="#cb27-95" aria-hidden="true" tabindex="-1"></a>        alphabet.update(<span class="va">self</span>._prepare_initial_alphabet(initial_alphabet))</span>
+<span id="cb27-96"><a href="#cb27-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-97"><a href="#cb27-97" aria-hidden="true" tabindex="-1"></a>        vocab_tokens <span class="op">=</span> <span class="bu">list</span>(special_tokens)</span>
+<span id="cb27-98"><a href="#cb27-98" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> token <span class="kw">in</span> <span class="bu">sorted</span>(alphabet):</span>
+<span id="cb27-99"><a href="#cb27-99" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> token <span class="kw">not</span> <span class="kw">in</span> vocab_tokens:</span>
+<span id="cb27-100"><a href="#cb27-100" aria-hidden="true" tabindex="-1"></a>                vocab_tokens.append(token)</span>
+<span id="cb27-101"><a href="#cb27-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-102"><a href="#cb27-102" aria-hidden="true" tabindex="-1"></a>        merges <span class="op">=</span> []</span>
+<span id="cb27-103"><a href="#cb27-103" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> <span class="bu">len</span>(vocab_tokens) <span class="op">&lt;</span> vocab_size:</span>
+<span id="cb27-104"><a href="#cb27-104" aria-hidden="true" tabindex="-1"></a>            pair_counts <span class="op">=</span> <span class="va">self</span>._count_pairs(word_symbols, word_freqs)</span>
+<span id="cb27-105"><a href="#cb27-105" aria-hidden="true" tabindex="-1"></a>            best_pair <span class="op">=</span> <span class="va">self</span>._select_best_pair(pair_counts, min_frequency)</span>
+<span id="cb27-106"><a href="#cb27-106" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> best_pair <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb27-107"><a href="#cb27-107" aria-hidden="true" tabindex="-1"></a>                <span class="cf">break</span></span>
+<span id="cb27-108"><a href="#cb27-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-109"><a href="#cb27-109" aria-hidden="true" tabindex="-1"></a>            new_token <span class="op">=</span> <span class="st">''</span>.join(best_pair)</span>
+<span id="cb27-110"><a href="#cb27-110" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> new_token <span class="kw">not</span> <span class="kw">in</span> vocab_tokens:</span>
+<span id="cb27-111"><a href="#cb27-111" aria-hidden="true" tabindex="-1"></a>                vocab_tokens.append(new_token)</span>
+<span id="cb27-112"><a href="#cb27-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-113"><a href="#cb27-113" aria-hidden="true" tabindex="-1"></a>            merges.append(best_pair)</span>
+<span id="cb27-114"><a href="#cb27-114" aria-hidden="true" tabindex="-1"></a>            word_symbols <span class="op">=</span> [</span>
+<span id="cb27-115"><a href="#cb27-115" aria-hidden="true" tabindex="-1"></a>                <span class="va">self</span>._merge_pair(symbols, best_pair) <span class="cf">for</span> symbols <span class="kw">in</span> word_symbols</span>
+<span id="cb27-116"><a href="#cb27-116" aria-hidden="true" tabindex="-1"></a>            ]</span>
+<span id="cb27-117"><a href="#cb27-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-118"><a href="#cb27-118" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.vocab <span class="op">=</span> {token: idx <span class="cf">for</span> idx, token <span class="kw">in</span> <span class="bu">enumerate</span>(vocab_tokens)}</span>
+<span id="cb27-119"><a href="#cb27-119" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.merges <span class="op">=</span> merges</span>
+<span id="cb27-120"><a href="#cb27-120" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.merge_ranks <span class="op">=</span> {pair: rank <span class="cf">for</span> rank, pair <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="va">self</span>.merges)}</span>
+<span id="cb27-121"><a href="#cb27-121" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.unk_token <span class="op">=</span> unk_token</span>
+<span id="cb27-122"><a href="#cb27-122" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.special_tokens <span class="op">=</span> special_tokens</span>
+<span id="cb27-123"><a href="#cb27-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-124"><a href="#cb27-124" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span></span>
+<span id="cb27-125"><a href="#cb27-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-126"><a href="#cb27-126" aria-hidden="true" tabindex="-1"></a>    <span class="at">@override</span></span>
+<span id="cb27-127"><a href="#cb27-127" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> encode(<span class="va">self</span>, text: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">int</span>]:</span>
+<span id="cb27-128"><a href="#cb27-128" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Encode text into BPE token IDs without computing offsets.</span></span>
+<span id="cb27-129"><a href="#cb27-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-130"><a href="#cb27-130" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb27-131"><a href="#cb27-131" aria-hidden="true" tabindex="-1"></a><span class="co">            text (str): The input text to be encoded.</span></span>
+<span id="cb27-132"><a href="#cb27-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-133"><a href="#cb27-133" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb27-134"><a href="#cb27-134" aria-hidden="true" tabindex="-1"></a><span class="co">            ids (list[int]): A list of token IDs corresponding to the input text.</span></span>
+<span id="cb27-135"><a href="#cb27-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-136"><a href="#cb27-136" aria-hidden="true" tabindex="-1"></a><span class="co">        Raises:</span></span>
+<span id="cb27-137"><a href="#cb27-137" aria-hidden="true" tabindex="-1"></a><span class="co">            ValueError: If any of the tokens generated during encoding are not found in</span></span>
+<span id="cb27-138"><a href="#cb27-138" aria-hidden="true" tabindex="-1"></a><span class="co">                the vocabulary.</span></span>
+<span id="cb27-139"><a href="#cb27-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-140"><a href="#cb27-140" aria-hidden="true" tabindex="-1"></a><span class="co">        Examples:</span></span>
+<span id="cb27-141"><a href="#cb27-141" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; tokenizer = BPETokenizerV1()</span></span>
+<span id="cb27-142"><a href="#cb27-142" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; tokenizer.train(['Hello world!'], vocab_size=10)</span></span>
+<span id="cb27-143"><a href="#cb27-143" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; ids = tokenizer.encode('Hello world!')</span></span>
+<span id="cb27-144"><a href="#cb27-144" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; print(ids)</span></span>
+<span id="cb27-145"><a href="#cb27-145" aria-hidden="true" tabindex="-1"></a><span class="co">            [0, 1, 2, 3]</span></span>
+<span id="cb27-146"><a href="#cb27-146" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb27-147"><a href="#cb27-147" aria-hidden="true" tabindex="-1"></a>        ids <span class="op">=</span> []</span>
+<span id="cb27-148"><a href="#cb27-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-149"><a href="#cb27-149" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> piece, is_special <span class="kw">in</span> <span class="va">self</span>._split_special_tokens(text, <span class="va">self</span>.special_tokens):</span>
+<span id="cb27-150"><a href="#cb27-150" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> is_special:</span>
+<span id="cb27-151"><a href="#cb27-151" aria-hidden="true" tabindex="-1"></a>                ids.append(<span class="va">self</span>.token_to_id(piece))</span>
+<span id="cb27-152"><a href="#cb27-152" aria-hidden="true" tabindex="-1"></a>                <span class="cf">continue</span></span>
+<span id="cb27-153"><a href="#cb27-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-154"><a href="#cb27-154" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> token <span class="kw">in</span> <span class="va">self</span>.pre_tokenizer.pre_tokenize(piece):</span>
+<span id="cb27-155"><a href="#cb27-155" aria-hidden="true" tabindex="-1"></a>                symbols <span class="op">=</span> <span class="bu">tuple</span>(token)</span>
+<span id="cb27-156"><a href="#cb27-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-157"><a href="#cb27-157" aria-hidden="true" tabindex="-1"></a>                <span class="cf">while</span> <span class="bu">len</span>(symbols) <span class="op">&gt;</span> <span class="dv">1</span>:</span>
+<span id="cb27-158"><a href="#cb27-158" aria-hidden="true" tabindex="-1"></a>                    pairs <span class="op">=</span> [</span>
+<span id="cb27-159"><a href="#cb27-159" aria-hidden="true" tabindex="-1"></a>                        pair</span>
+<span id="cb27-160"><a href="#cb27-160" aria-hidden="true" tabindex="-1"></a>                        <span class="cf">for</span> pair <span class="kw">in</span> it.pairwise(symbols)</span>
+<span id="cb27-161"><a href="#cb27-161" aria-hidden="true" tabindex="-1"></a>                        <span class="cf">if</span> pair <span class="kw">in</span> <span class="va">self</span>.merge_ranks</span>
+<span id="cb27-162"><a href="#cb27-162" aria-hidden="true" tabindex="-1"></a>                    ]</span>
+<span id="cb27-163"><a href="#cb27-163" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">if</span> <span class="kw">not</span> pairs:</span>
+<span id="cb27-164"><a href="#cb27-164" aria-hidden="true" tabindex="-1"></a>                        <span class="cf">break</span></span>
+<span id="cb27-165"><a href="#cb27-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-166"><a href="#cb27-166" aria-hidden="true" tabindex="-1"></a>                    best_pair <span class="op">=</span> <span class="bu">min</span>(pairs, key<span class="op">=</span><span class="va">self</span>.merge_ranks.<span class="fu">__getitem__</span>)</span>
+<span id="cb27-167"><a href="#cb27-167" aria-hidden="true" tabindex="-1"></a>                    symbols <span class="op">=</span> <span class="va">self</span>._merge_pair(symbols, best_pair)</span>
+<span id="cb27-168"><a href="#cb27-168" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-169"><a href="#cb27-169" aria-hidden="true" tabindex="-1"></a>                ids.extend(<span class="va">self</span>.token_to_id(symbol) <span class="cf">for</span> symbol <span class="kw">in</span> symbols)</span>
+<span id="cb27-170"><a href="#cb27-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-171"><a href="#cb27-171" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> ids</span>
+<span id="cb27-172"><a href="#cb27-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-173"><a href="#cb27-173" aria-hidden="true" tabindex="-1"></a>    <span class="at">@override</span></span>
+<span id="cb27-174"><a href="#cb27-174" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> decode(<span class="va">self</span>, ids: <span class="bu">list</span>[<span class="bu">int</span>], skip_special_tokens: <span class="bu">bool</span> <span class="op">=</span> <span class="va">True</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb27-175"><a href="#cb27-175" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Decode BPE token IDs back into text.</span></span>
+<span id="cb27-176"><a href="#cb27-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-177"><a href="#cb27-177" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb27-178"><a href="#cb27-178" aria-hidden="true" tabindex="-1"></a><span class="co">            ids (list[int]): A list of token IDs to decode.</span></span>
+<span id="cb27-179"><a href="#cb27-179" aria-hidden="true" tabindex="-1"></a><span class="co">            skip_special_tokens (bool, default: True): Whether to skip special tokens</span></span>
+<span id="cb27-180"><a href="#cb27-180" aria-hidden="true" tabindex="-1"></a><span class="co">                during decoding. If True, special tokens will be ignored in the output.</span></span>
+<span id="cb27-181"><a href="#cb27-181" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-182"><a href="#cb27-182" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb27-183"><a href="#cb27-183" aria-hidden="true" tabindex="-1"></a><span class="co">            text (str): The decoded text string.</span></span>
+<span id="cb27-184"><a href="#cb27-184" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-185"><a href="#cb27-185" aria-hidden="true" tabindex="-1"></a><span class="co">        Raises:</span></span>
+<span id="cb27-186"><a href="#cb27-186" aria-hidden="true" tabindex="-1"></a><span class="co">            ValueError: If any of the provided token IDs are invalid or not found in the</span></span>
+<span id="cb27-187"><a href="#cb27-187" aria-hidden="true" tabindex="-1"></a><span class="co">                vocabulary.</span></span>
+<span id="cb27-188"><a href="#cb27-188" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-189"><a href="#cb27-189" aria-hidden="true" tabindex="-1"></a><span class="co">        Examples:</span></span>
+<span id="cb27-190"><a href="#cb27-190" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; tokenizer = BPETokenizerV1()</span></span>
+<span id="cb27-191"><a href="#cb27-191" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; tokenizer.train(['Hello world!'], vocab_size=10)</span></span>
+<span id="cb27-192"><a href="#cb27-192" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; ids = tokenizer.encode('Hello world!')</span></span>
+<span id="cb27-193"><a href="#cb27-193" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; print(ids)</span></span>
+<span id="cb27-194"><a href="#cb27-194" aria-hidden="true" tabindex="-1"></a><span class="co">            [0, 1, 2, 3]</span></span>
+<span id="cb27-195"><a href="#cb27-195" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; decoded_text = tokenizer.decode(ids)</span></span>
+<span id="cb27-196"><a href="#cb27-196" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; print(decoded_text)</span></span>
+<span id="cb27-197"><a href="#cb27-197" aria-hidden="true" tabindex="-1"></a><span class="co">            'Hello world!'</span></span>
+<span id="cb27-198"><a href="#cb27-198" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb27-199"><a href="#cb27-199" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> skip_special_tokens:</span>
+<span id="cb27-200"><a href="#cb27-200" aria-hidden="true" tabindex="-1"></a>            special_ids <span class="op">=</span> <span class="va">self</span>.special_token_ids</span>
+<span id="cb27-201"><a href="#cb27-201" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb27-202"><a href="#cb27-202" aria-hidden="true" tabindex="-1"></a>            special_ids <span class="op">=</span> <span class="bu">set</span>()</span>
+<span id="cb27-203"><a href="#cb27-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-204"><a href="#cb27-204" aria-hidden="true" tabindex="-1"></a>        tokens <span class="op">=</span> [<span class="va">self</span>.id_to_token(idx) <span class="cf">for</span> idx <span class="kw">in</span> ids <span class="cf">if</span> idx <span class="kw">not</span> <span class="kw">in</span> special_ids]</span>
+<span id="cb27-205"><a href="#cb27-205" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.decoder.decode(tokens)</span>
+<span id="cb27-206"><a href="#cb27-206" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-207"><a href="#cb27-207" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _prepare_initial_alphabet(</span>
+<span id="cb27-208"><a href="#cb27-208" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>,</span>
+<span id="cb27-209"><a href="#cb27-209" aria-hidden="true" tabindex="-1"></a>        initial_alphabet: <span class="bu">list</span>[<span class="bu">str</span>] <span class="op">|</span> <span class="va">None</span>,</span>
+<span id="cb27-210"><a href="#cb27-210" aria-hidden="true" tabindex="-1"></a>    ) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">str</span>]:</span>
+<span id="cb27-211"><a href="#cb27-211" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Keep the first character of every unique alphabet entry.</span></span>
+<span id="cb27-212"><a href="#cb27-212" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-213"><a href="#cb27-213" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb27-214"><a href="#cb27-214" aria-hidden="true" tabindex="-1"></a><span class="co">            initial_alphabet (list[str] | None): A list of initial alphabet characters</span></span>
+<span id="cb27-215"><a href="#cb27-215" aria-hidden="true" tabindex="-1"></a><span class="co">                to include in the vocabulary.</span></span>
+<span id="cb27-216"><a href="#cb27-216" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-217"><a href="#cb27-217" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb27-218"><a href="#cb27-218" aria-hidden="true" tabindex="-1"></a><span class="co">            alphabet (list[str]): A list of unique first characters from the initial</span></span>
+<span id="cb27-219"><a href="#cb27-219" aria-hidden="true" tabindex="-1"></a><span class="co">                alphabet entries.</span></span>
+<span id="cb27-220"><a href="#cb27-220" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-221"><a href="#cb27-221" aria-hidden="true" tabindex="-1"></a><span class="co">        Examples:</span></span>
+<span id="cb27-222"><a href="#cb27-222" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; initial_alphabet = ['a', 'b', 'c', 'a', 'd']</span></span>
+<span id="cb27-223"><a href="#cb27-223" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; alphabet = self._prepare_initial_alphabet(initial_alphabet)</span></span>
+<span id="cb27-224"><a href="#cb27-224" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; print(alphabet)</span></span>
+<span id="cb27-225"><a href="#cb27-225" aria-hidden="true" tabindex="-1"></a><span class="co">            ['a', 'b', 'c', 'd']</span></span>
+<span id="cb27-226"><a href="#cb27-226" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb27-227"><a href="#cb27-227" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> initial_alphabet <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb27-228"><a href="#cb27-228" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> []</span>
+<span id="cb27-229"><a href="#cb27-229" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-230"><a href="#cb27-230" aria-hidden="true" tabindex="-1"></a>        alphabet <span class="op">=</span> []</span>
+<span id="cb27-231"><a href="#cb27-231" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> token <span class="kw">in</span> initial_alphabet:</span>
+<span id="cb27-232"><a href="#cb27-232" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> token <span class="kw">and</span> token[<span class="dv">0</span>] <span class="kw">not</span> <span class="kw">in</span> alphabet:</span>
+<span id="cb27-233"><a href="#cb27-233" aria-hidden="true" tabindex="-1"></a>                alphabet.append(token[<span class="dv">0</span>])</span>
+<span id="cb27-234"><a href="#cb27-234" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-235"><a href="#cb27-235" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> alphabet</span>
+<span id="cb27-236"><a href="#cb27-236" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-237"><a href="#cb27-237" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _split_special_tokens(</span>
+<span id="cb27-238"><a href="#cb27-238" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>,</span>
+<span id="cb27-239"><a href="#cb27-239" aria-hidden="true" tabindex="-1"></a>        text: <span class="bu">str</span>,</span>
+<span id="cb27-240"><a href="#cb27-240" aria-hidden="true" tabindex="-1"></a>        special_tokens: <span class="bu">list</span>[<span class="bu">str</span>],</span>
+<span id="cb27-241"><a href="#cb27-241" aria-hidden="true" tabindex="-1"></a>    ) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">tuple</span>[<span class="bu">str</span>, <span class="bu">bool</span>]]:</span>
+<span id="cb27-242"><a href="#cb27-242" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Split text into ordinary pieces and atomic special tokens.</span></span>
+<span id="cb27-243"><a href="#cb27-243" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-244"><a href="#cb27-244" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb27-245"><a href="#cb27-245" aria-hidden="true" tabindex="-1"></a><span class="co">            text (str): The input text to be split.</span></span>
+<span id="cb27-246"><a href="#cb27-246" aria-hidden="true" tabindex="-1"></a><span class="co">            special_tokens (list[str]): A list of special tokens to be treated as atomic.</span></span>
+<span id="cb27-247"><a href="#cb27-247" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-248"><a href="#cb27-248" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb27-249"><a href="#cb27-249" aria-hidden="true" tabindex="-1"></a><span class="co">            pieces: (list[tuple[str, bool]]): A list of tuples where each tuple contains</span></span>
+<span id="cb27-250"><a href="#cb27-250" aria-hidden="true" tabindex="-1"></a><span class="co">                a piece of text and a boolean indicating whether it is a special token.</span></span>
+<span id="cb27-251"><a href="#cb27-251" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-252"><a href="#cb27-252" aria-hidden="true" tabindex="-1"></a><span class="co">        Examples:</span></span>
+<span id="cb27-253"><a href="#cb27-253" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; text = 'Hello &lt;unk&gt; world!'</span></span>
+<span id="cb27-254"><a href="#cb27-254" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; special_tokens = ['&lt;unk&gt;']</span></span>
+<span id="cb27-255"><a href="#cb27-255" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; pieces = self._split_special_tokens(text, special_tokens)</span></span>
+<span id="cb27-256"><a href="#cb27-256" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; print(pieces)</span></span>
+<span id="cb27-257"><a href="#cb27-257" aria-hidden="true" tabindex="-1"></a><span class="co">            [('Hello ', False), ('&lt;unk&gt;', True), (' world!', False)]</span></span>
+<span id="cb27-258"><a href="#cb27-258" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb27-259"><a href="#cb27-259" aria-hidden="true" tabindex="-1"></a>        pieces <span class="op">=</span> []</span>
+<span id="cb27-260"><a href="#cb27-260" aria-hidden="true" tabindex="-1"></a>        cursor <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb27-261"><a href="#cb27-261" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-262"><a href="#cb27-262" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> cursor <span class="op">&lt;</span> <span class="bu">len</span>(text):</span>
+<span id="cb27-263"><a href="#cb27-263" aria-hidden="true" tabindex="-1"></a>            matches <span class="op">=</span> (</span>
+<span id="cb27-264"><a href="#cb27-264" aria-hidden="true" tabindex="-1"></a>                (index, <span class="op">-</span><span class="bu">len</span>(token), token)</span>
+<span id="cb27-265"><a href="#cb27-265" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> token <span class="kw">in</span> special_tokens</span>
+<span id="cb27-266"><a href="#cb27-266" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> token <span class="kw">and</span> (index <span class="op">:=</span> text.find(token, cursor)) <span class="op">&gt;=</span> <span class="dv">0</span></span>
+<span id="cb27-267"><a href="#cb27-267" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb27-268"><a href="#cb27-268" aria-hidden="true" tabindex="-1"></a>            match <span class="op">=</span> <span class="bu">min</span>(matches, default<span class="op">=</span><span class="va">None</span>)</span>
+<span id="cb27-269"><a href="#cb27-269" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-270"><a href="#cb27-270" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> match <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb27-271"><a href="#cb27-271" aria-hidden="true" tabindex="-1"></a>                pieces.append((text[cursor:], <span class="va">False</span>))</span>
+<span id="cb27-272"><a href="#cb27-272" aria-hidden="true" tabindex="-1"></a>                <span class="cf">break</span></span>
+<span id="cb27-273"><a href="#cb27-273" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-274"><a href="#cb27-274" aria-hidden="true" tabindex="-1"></a>            start, _, token <span class="op">=</span> match</span>
+<span id="cb27-275"><a href="#cb27-275" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> start <span class="op">&gt;</span> cursor:</span>
+<span id="cb27-276"><a href="#cb27-276" aria-hidden="true" tabindex="-1"></a>                pieces.append((text[cursor:start], <span class="va">False</span>))</span>
+<span id="cb27-277"><a href="#cb27-277" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-278"><a href="#cb27-278" aria-hidden="true" tabindex="-1"></a>            pieces.append((token, <span class="va">True</span>))</span>
+<span id="cb27-279"><a href="#cb27-279" aria-hidden="true" tabindex="-1"></a>            cursor <span class="op">=</span> start <span class="op">+</span> <span class="bu">len</span>(token)</span>
+<span id="cb27-280"><a href="#cb27-280" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-281"><a href="#cb27-281" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> pieces</span>
+<span id="cb27-282"><a href="#cb27-282" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-283"><a href="#cb27-283" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _count_pairs(</span>
+<span id="cb27-284"><a href="#cb27-284" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>,</span>
+<span id="cb27-285"><a href="#cb27-285" aria-hidden="true" tabindex="-1"></a>        word_symbols: <span class="bu">list</span>[WordSymbols],</span>
+<span id="cb27-286"><a href="#cb27-286" aria-hidden="true" tabindex="-1"></a>        word_freqs: <span class="bu">list</span>[<span class="bu">int</span>],</span>
+<span id="cb27-287"><a href="#cb27-287" aria-hidden="true" tabindex="-1"></a>    ) <span class="op">-&gt;</span> Counter[Pair]:</span>
+<span id="cb27-288"><a href="#cb27-288" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Count all adjacent pairs by scanning every word.</span></span>
+<span id="cb27-289"><a href="#cb27-289" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-290"><a href="#cb27-290" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb27-291"><a href="#cb27-291" aria-hidden="true" tabindex="-1"></a><span class="co">            word_symbols (list[WordSymbols]): A list of words represented as tuples of</span></span>
+<span id="cb27-292"><a href="#cb27-292" aria-hidden="true" tabindex="-1"></a><span class="co">                symbols.</span></span>
+<span id="cb27-293"><a href="#cb27-293" aria-hidden="true" tabindex="-1"></a><span class="co">            word_freqs (list[int]): A list of frequencies corresponding to each word.</span></span>
+<span id="cb27-294"><a href="#cb27-294" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-295"><a href="#cb27-295" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb27-296"><a href="#cb27-296" aria-hidden="true" tabindex="-1"></a><span class="co">            counter (Counter[Pair]): A counter mapping each pair of symbols to its frequency.</span></span>
+<span id="cb27-297"><a href="#cb27-297" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-298"><a href="#cb27-298" aria-hidden="true" tabindex="-1"></a><span class="co">        Examples:</span></span>
+<span id="cb27-299"><a href="#cb27-299" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; word_symbols = [</span></span>
+<span id="cb27-300"><a href="#cb27-300" aria-hidden="true" tabindex="-1"></a><span class="co">            ...     ('l', 'o', 'w'),</span></span>
+<span id="cb27-301"><a href="#cb27-301" aria-hidden="true" tabindex="-1"></a><span class="co">            ...     ('l', 'o', 'w'),</span></span>
+<span id="cb27-302"><a href="#cb27-302" aria-hidden="true" tabindex="-1"></a><span class="co">            ...     ('l', 'o', 'w', 'e', 'r'),</span></span>
+<span id="cb27-303"><a href="#cb27-303" aria-hidden="true" tabindex="-1"></a><span class="co">            ... ]</span></span>
+<span id="cb27-304"><a href="#cb27-304" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; word_freqs = [5, 3, 2]</span></span>
+<span id="cb27-305"><a href="#cb27-305" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; pair_counts = self._count_pairs(word_symbols, word_freqs)</span></span>
+<span id="cb27-306"><a href="#cb27-306" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; print(pair_counts)</span></span>
+<span id="cb27-307"><a href="#cb27-307" aria-hidden="true" tabindex="-1"></a><span class="co">            Counter({</span></span>
+<span id="cb27-308"><a href="#cb27-308" aria-hidden="true" tabindex="-1"></a><span class="co">                ('l', 'o'): 10,</span></span>
+<span id="cb27-309"><a href="#cb27-309" aria-hidden="true" tabindex="-1"></a><span class="co">                ('o', 'w'): 10,</span></span>
+<span id="cb27-310"><a href="#cb27-310" aria-hidden="true" tabindex="-1"></a><span class="co">                ('w', 'e'): 2,</span></span>
+<span id="cb27-311"><a href="#cb27-311" aria-hidden="true" tabindex="-1"></a><span class="co">                ('e', 'r'): 2</span></span>
+<span id="cb27-312"><a href="#cb27-312" aria-hidden="true" tabindex="-1"></a><span class="co">            })</span></span>
+<span id="cb27-313"><a href="#cb27-313" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb27-314"><a href="#cb27-314" aria-hidden="true" tabindex="-1"></a>        pair_counts <span class="op">=</span> Counter()</span>
+<span id="cb27-315"><a href="#cb27-315" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-316"><a href="#cb27-316" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> symbols, freq <span class="kw">in</span> <span class="bu">zip</span>(word_symbols, word_freqs, strict<span class="op">=</span><span class="va">True</span>):</span>
+<span id="cb27-317"><a href="#cb27-317" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> pair <span class="kw">in</span> it.pairwise(symbols):</span>
+<span id="cb27-318"><a href="#cb27-318" aria-hidden="true" tabindex="-1"></a>                pair_counts[pair] <span class="op">+=</span> freq</span>
+<span id="cb27-319"><a href="#cb27-319" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-320"><a href="#cb27-320" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> pair_counts</span>
+<span id="cb27-321"><a href="#cb27-321" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-322"><a href="#cb27-322" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _select_best_pair(</span>
+<span id="cb27-323"><a href="#cb27-323" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>,</span>
+<span id="cb27-324"><a href="#cb27-324" aria-hidden="true" tabindex="-1"></a>        pair_counts: Counter[Pair],</span>
+<span id="cb27-325"><a href="#cb27-325" aria-hidden="true" tabindex="-1"></a>        min_frequency: <span class="bu">int</span>,</span>
+<span id="cb27-326"><a href="#cb27-326" aria-hidden="true" tabindex="-1"></a>    ) <span class="op">-&gt;</span> Pair <span class="op">|</span> <span class="va">None</span>:</span>
+<span id="cb27-327"><a href="#cb27-327" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Select the most frequent pair with a direct `max()` scan.</span></span>
+<span id="cb27-328"><a href="#cb27-328" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-329"><a href="#cb27-329" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb27-330"><a href="#cb27-330" aria-hidden="true" tabindex="-1"></a><span class="co">            pair_counts (Counter[Pair]): A counter mapping each pair of symbols to</span></span>
+<span id="cb27-331"><a href="#cb27-331" aria-hidden="true" tabindex="-1"></a><span class="co">                its frequency.</span></span>
+<span id="cb27-332"><a href="#cb27-332" aria-hidden="true" tabindex="-1"></a><span class="co">            min_frequency (int): The minimum frequency for a pair to be considered.</span></span>
+<span id="cb27-333"><a href="#cb27-333" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-334"><a href="#cb27-334" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb27-335"><a href="#cb27-335" aria-hidden="true" tabindex="-1"></a><span class="co">            best_pair (Pair | None): The most frequent pair of symbols, or None if</span></span>
+<span id="cb27-336"><a href="#cb27-336" aria-hidden="true" tabindex="-1"></a><span class="co">                no pair meets the minimum frequency requirement.</span></span>
+<span id="cb27-337"><a href="#cb27-337" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-338"><a href="#cb27-338" aria-hidden="true" tabindex="-1"></a><span class="co">        Examples:</span></span>
+<span id="cb27-339"><a href="#cb27-339" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; pair_counts = Counter({</span></span>
+<span id="cb27-340"><a href="#cb27-340" aria-hidden="true" tabindex="-1"></a><span class="co">                ('l', 'o'): 10,</span></span>
+<span id="cb27-341"><a href="#cb27-341" aria-hidden="true" tabindex="-1"></a><span class="co">                ('o', 'w'): 10,</span></span>
+<span id="cb27-342"><a href="#cb27-342" aria-hidden="true" tabindex="-1"></a><span class="co">                ('w', 'e'): 2,</span></span>
+<span id="cb27-343"><a href="#cb27-343" aria-hidden="true" tabindex="-1"></a><span class="co">                ('e', 'r'): 2</span></span>
+<span id="cb27-344"><a href="#cb27-344" aria-hidden="true" tabindex="-1"></a><span class="co">            })</span></span>
+<span id="cb27-345"><a href="#cb27-345" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; min_frequency = 3</span></span>
+<span id="cb27-346"><a href="#cb27-346" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; best_pair = self._select_best_pair(pair_counts, min_frequency)</span></span>
+<span id="cb27-347"><a href="#cb27-347" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; print(best_pair)</span></span>
+<span id="cb27-348"><a href="#cb27-348" aria-hidden="true" tabindex="-1"></a><span class="co">            ('l', 'o')</span></span>
+<span id="cb27-349"><a href="#cb27-349" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb27-350"><a href="#cb27-350" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> pair_counts:</span>
+<span id="cb27-351"><a href="#cb27-351" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb27-352"><a href="#cb27-352" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-353"><a href="#cb27-353" aria-hidden="true" tabindex="-1"></a>        freq, pair <span class="op">=</span> <span class="bu">max</span>((freq, pair) <span class="cf">for</span> pair, freq <span class="kw">in</span> pair_counts.items())</span>
+<span id="cb27-354"><a href="#cb27-354" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> freq <span class="op">&lt;</span> min_frequency:</span>
+<span id="cb27-355"><a href="#cb27-355" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb27-356"><a href="#cb27-356" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-357"><a href="#cb27-357" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> pair</span>
+<span id="cb27-358"><a href="#cb27-358" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-359"><a href="#cb27-359" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _merge_pair(<span class="va">self</span>, symbols: WordSymbols, pair: Pair) <span class="op">-&gt;</span> WordSymbols:</span>
+<span id="cb27-360"><a href="#cb27-360" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Merge every non-overlapping occurrence of one pair in a word.</span></span>
+<span id="cb27-361"><a href="#cb27-361" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-362"><a href="#cb27-362" aria-hidden="true" tabindex="-1"></a><span class="co">        Args:</span></span>
+<span id="cb27-363"><a href="#cb27-363" aria-hidden="true" tabindex="-1"></a><span class="co">            symbols (WordSymbols): A tuple of symbols representing a word.</span></span>
+<span id="cb27-364"><a href="#cb27-364" aria-hidden="true" tabindex="-1"></a><span class="co">            pair (Pair): A tuple of two symbols to be merged.</span></span>
+<span id="cb27-365"><a href="#cb27-365" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-366"><a href="#cb27-366" aria-hidden="true" tabindex="-1"></a><span class="co">        Returns:</span></span>
+<span id="cb27-367"><a href="#cb27-367" aria-hidden="true" tabindex="-1"></a><span class="co">            merged (WordSymbols): A new tuple of symbols with the specified pair merged.</span></span>
+<span id="cb27-368"><a href="#cb27-368" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-369"><a href="#cb27-369" aria-hidden="true" tabindex="-1"></a><span class="co">        Examples:</span></span>
+<span id="cb27-370"><a href="#cb27-370" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; symbols = ('l', 'o', 'w', 'e', 'r')</span></span>
+<span id="cb27-371"><a href="#cb27-371" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; pair = ('l', 'o')</span></span>
+<span id="cb27-372"><a href="#cb27-372" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; merged = self._merge_pair(symbols, pair)</span></span>
+<span id="cb27-373"><a href="#cb27-373" aria-hidden="true" tabindex="-1"></a><span class="co">            &gt;&gt;&gt; print(merged)</span></span>
+<span id="cb27-374"><a href="#cb27-374" aria-hidden="true" tabindex="-1"></a><span class="co">            ('lo', 'w', 'e', 'r')</span></span>
+<span id="cb27-375"><a href="#cb27-375" aria-hidden="true" tabindex="-1"></a><span class="co">        """</span></span>
+<span id="cb27-376"><a href="#cb27-376" aria-hidden="true" tabindex="-1"></a>        index <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb27-377"><a href="#cb27-377" aria-hidden="true" tabindex="-1"></a>        merged <span class="op">=</span> []</span>
+<span id="cb27-378"><a href="#cb27-378" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-379"><a href="#cb27-379" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> index <span class="op">&lt;</span> <span class="bu">len</span>(symbols):</span>
+<span id="cb27-380"><a href="#cb27-380" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> index <span class="op">+</span> <span class="dv">1</span> <span class="op">&lt;</span> <span class="bu">len</span>(symbols) <span class="kw">and</span> symbols[index : index <span class="op">+</span> <span class="dv">2</span>] <span class="op">==</span> pair:</span>
+<span id="cb27-381"><a href="#cb27-381" aria-hidden="true" tabindex="-1"></a>                merged.append(<span class="st">''</span>.join(pair))</span>
+<span id="cb27-382"><a href="#cb27-382" aria-hidden="true" tabindex="-1"></a>                index <span class="op">+=</span> <span class="dv">2</span></span>
+<span id="cb27-383"><a href="#cb27-383" aria-hidden="true" tabindex="-1"></a>            <span class="cf">else</span>:</span>
+<span id="cb27-384"><a href="#cb27-384" aria-hidden="true" tabindex="-1"></a>                merged.append(symbols[index])</span>
+<span id="cb27-385"><a href="#cb27-385" aria-hidden="true" tabindex="-1"></a>                index <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb27-386"><a href="#cb27-386" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-387"><a href="#cb27-387" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">tuple</span>(merged)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>用一个小语料检查训练、编码和解码的完整流程：</p>
+<div id="b73f2aaa" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>tokenizer_v1 <span class="op">=</span> BPETokenizerV1()</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>tokenizer_v1.train(</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    [<span class="st">'low lower lowest'</span>, <span class="st">'newer wider'</span>],</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    vocab_size<span class="op">=</span><span class="dv">300</span>,</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    initial_alphabet<span class="op">=</span>ByteLevelPreTokenizer.alphabet(),</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    special_tokens<span class="op">=</span>[<span class="st">'&lt;|endoftext|&gt;'</span>],</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>ids <span class="op">=</span> tokenizer_v1.encode(<span class="st">'lowest'</span>)</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Vocab size:'</span>, tokenizer_v1.vocab_size)</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'First five merges:'</span>, tokenizer_v1.merges[:<span class="dv">5</span>])</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Token IDs:'</span>, ids)</span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Decoded:'</span>, tokenizer_v1.decode(ids))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Vocab size: 274
+First five merges: [('w', 'e'), ('l', 'o'), ('Ġ', 'lo'), ('Ġlo', 'we'), ('Ġlowe', 's')]
+Token IDs: [259, 258, 84, 85]
+Decoded: lowest</code></pre>
+</div>
+</div>
+<p>然后，我们可以使用 <code>profiling</code> 模块对训练过程进行性能分析：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> profiling.sampling run bpe_v1.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>得到结果如下：</p>
+<div id="3d7776c3" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">'tokenizers/bpe_v1.csv'</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>df.index <span class="op">=</span> <span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(df) <span class="op">+</span> <span class="dv">1</span>))</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>ipy.display(df.head(<span class="dv">10</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">nsamples</th>
+<th data-quarto-table-cell-role="th">sample%</th>
+<th data-quarto-table-cell-role="th">tottime (s)</th>
+<th data-quarto-table-cell-role="th">cumul%</th>
+<th data-quarto-table-cell-role="th">cumtime (s)</th>
+<th data-quarto-table-cell-role="th">filename:lineno(function)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1</th>
+<td>21631/21641</td>
+<td>27.8</td>
+<td>21.631</td>
+<td>27.8</td>
+<td>21.641</td>
+<td>bpe_v1.py:273(BPETokenizerV1._count_pairs)</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2</th>
+<td>13077/13078</td>
+<td>16.8</td>
+<td>13.077</td>
+<td>16.8</td>
+<td>13.078</td>
+<td>bpe_v1.py:272(BPETokenizerV1._count_pairs)</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">3</th>
+<td>7519/7519</td>
+<td>9.7</td>
+<td>7.519</td>
+<td>9.7</td>
+<td>7.519</td>
+<td>bpe_v1.py:298(BPETokenizerV1._merge_pair)</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">4</th>
+<td>5251/5251</td>
+<td>6.8</td>
+<td>5.251</td>
+<td>6.8</td>
+<td>5.251</td>
+<td>bpe_v1.py:302(BPETokenizerV1._merge_pair)</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">5</th>
+<td>5220/5220</td>
+<td>6.7</td>
+<td>5.220</td>
+<td>6.7</td>
+<td>5.220</td>
+<td>bpe_v1.py:305(BPETokenizerV1._merge_pair)</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">6</th>
+<td>4426/26817</td>
+<td>5.7</td>
+<td>4.426</td>
+<td>34.5</td>
+<td>26.817</td>
+<td>bpe_v1.py:167(BPETokenizerV1.train)</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">7</th>
+<td>3088/3088</td>
+<td>4.0</td>
+<td>3.088</td>
+<td>4.0</td>
+<td>3.088</td>
+<td>bpe_v1.py:271(BPETokenizerV1._count_pairs)</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">8</th>
+<td>2606/2606</td>
+<td>3.4</td>
+<td>2.606</td>
+<td>3.4</td>
+<td>2.606</td>
+<td>bpe_v1.py:166(BPETokenizerV1.train)</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">9</th>
+<td>2292/2292</td>
+<td>2.9</td>
+<td>2.292</td>
+<td>2.9</td>
+<td>2.292</td>
+<td>bpe_v1.py:297(BPETokenizerV1._merge_pair)</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">10</th>
+<td>2205/39767</td>
+<td>2.8</td>
+<td>2.205</td>
+<td>51.1</td>
+<td>39.767</td>
+<td>bpe_v1.py:156(BPETokenizerV1.train)</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>从 profiling 结果可以看到，训练时间主要集中在 <code>_count_pairs()</code> 和 <code>_merge_pair()</code> 两个函数上。其中，<code>_count_pairs()</code> 内部几行代码分别占据了约 27.8%、16.8% 和 4.0% 的采样时间，而 <code>_merge_pair()</code> 中几个主要操作也分别占据了约 9.7%、6.8% 和 6.7%。相比之下，负责选择最高频 pair 的 <code>_select_best_pair()</code> 所占时间明显更少。</p>
+<p>这和当前的实现方式是一致的。每一轮 merge 开始时，<code>_count_pairs()</code> 都需要遍历所有 pre-token，并扫描其中所有相邻的 symbol：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> symbols, freq <span class="kw">in</span> <span class="bu">zip</span>(word_symbols, word_freqs, strict<span class="op">=</span><span class="va">True</span>):</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> pair <span class="kw">in</span> it.pairwise(symbols):</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>        pair_counts[pair] <span class="op">+=</span> freq</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>因此，不管上一轮 merge 实际修改了多少 pre-token，这一轮都会重新统计整个语料中的所有 pair。</p>
+<p>找到最高频的 <code>best_pair</code> 之后，程序又会把所有 pre-token 依次传入 <code>_merge_pair()</code>：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>word_symbols <span class="op">=</span> [<span class="va">self</span>._merge_pair(symbols, best_pair) <span class="cf">for</span> symbols <span class="kw">in</span> word_symbols]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>而 <code>_merge_pair()</code> 会从头到尾扫描一个 pre-token 的 symbol 序列，检查目标 pair 是否出现。即使某个 pre-token 根本不包含当前的 <code>best_pair</code>，它仍然需要被完整扫描一次。</p>
+<p>因此，一轮 merge 实际上包含了两次大范围扫描：</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/bpe-v1-merge-loop.svg" height="480" class="figure-img"></p>
+<figcaption>图 2.4.5 BPE v1 流程图</figcaption>
+</figure>
+</div>
+<p>真正的问题并不是 BPE 必须做这些工作，而是当前实现<strong>没有保存上一轮已经得到的信息</strong>。</p>
+<p>例如，假设这一轮选择：</p>
+<pre class="text"><code>('l', 'o') -&gt; 'lo'</code></pre>
+<p>实际上只有包含 <code>('l', 'o')</code> 的少数 pre-token 会发生变化。但是当前实现并不知道 <code>('l', 'o')</code> 出现在哪些 pre-token 中，因此 <code>_merge_pair()</code> 只能扫描全部 pre-token。</p>
+<p>同样，完成这次 merge 后，也并不是所有 pair 的频率都会发生变化。只有被修改位置附近的 pair 会受到影响。但是当前实现会直接丢弃上一轮的 <code>pair_counts</code>，然后调用 <code>_count_pairs()</code> 从头重新统计全部 pair。</p>
+<p>因此，这一版最主要的问题可以概括为两个方面：</p>
+<ol type="1">
+<li>每轮都重新统计所有 pair：已经计算过的大部分 pair frequency 会被重复计算。</li>
+<li>每轮都扫描所有 pre-token：即使一个 pre-token 不包含当前需要 merge 的 pair，也必须经过 <code>_merge_pair()</code> 检查。</li>
+</ol>
+<p>下一版可以针对这两个问题进行优化。</p>
+<p>首先，我们可以保存每个 pair 当前的出现频率，而不是每轮重新调用 <code>_count_pairs()</code>。当某个 pair 被 merge 后，只更新受到这次 merge 影响的局部 pair。</p>
+<p>其次，可以额外维护一个 pair 到 pre-token 的<strong>倒排索引</strong>，记录每个 pair 出现在哪些 pre-token 中。例如：</p>
+<pre class="text"><code>('l', 'o') -&gt; {word3, word17, word52}</code></pre>
+<p>这样，当 <code>('l', 'o')</code> 被选为 <code>best_pair</code> 时，就不需要再次扫描全部 pre-token，而是可以直接找到包含它的那些 pre-token，只对这些位置执行 merge。</p>
+<p>这样做的核心思想就是把 V1 的<strong>全量重算</strong>改成<strong>增量更新</strong>。后续的优化版本可以围绕这个思路逐步加入 pair frequency 缓存、倒排索引以及更高效的最高频 pair 查询结构。</p>
+</section>
+<section id="problem-train_bpe_tinystories" class="level3">
+<h3 class="anchored" data-anchor-id="problem-train_bpe_tinystories">Problem (train_bpe_tinystories)</h3>
+<p>当前实验脚本从 Hugging Face <code>roneneldan/TinyStories</code> 读取 2,119,719 条训练样本，设置目标词表大小为 10,000，并记录训练时间和峰值内存使用。</p>
+<p>在优化后的 BPE 实现上进行训练，结果如下：</p>
+<div id="9b347b48" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> train_bpe_tinystories <span class="im">import</span> train_bpe_tinystories</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>tokenizer <span class="op">=</span> train_bpe_tinystories()</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>longest_token <span class="op">=</span> <span class="bu">max</span>(tokenizer.get_vocab(), key<span class="op">=</span><span class="bu">len</span>)</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Tokenizer vocab size: </span><span class="sc">{</span>tokenizer<span class="sc">.</span>vocab_size<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Longest token: </span><span class="sc">{</span>longest_token<span class="sc">!r}</span><span class="ss"> (length: </span><span class="sc">{</span><span class="bu">len</span>(longest_token)<span class="sc">}</span><span class="ss">)'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>根据作业要求，TinyStories 数据集训练时间应低于 30 分钟，峰值内存应低于 30 GB。当前实现的训练时间约为 16 秒，峰值内存约为 2.6 GB，满足要求。</p>
+<p>训练完成后，tokenizer 被保存为 <code>bpe_tinystories.json</code>，包含 10,000 个 token 和对应的 merge rules。按照内部 byte-to-Unicode 字符串长度计算，最长 token 是 <code>Ġaccomplishment</code>，长度为 15。</p>
+</section>
+<section id="problem-train_bpe_expts_owt" class="level3">
+<h3 class="anchored" data-anchor-id="problem-train_bpe_expts_owt">Problem (train_bpe_expts_owt)</h3>
+</section>
+</section>
+<section id="bpe-tokenizer" class="level2">
+<h2 class="anchored" data-anchor-id="bpe-tokenizer">2.6 BPE Tokenizer</h2>
+<section id="problem-tokenizer" class="level3">
+<h3 class="anchored" data-anchor-id="problem-tokenizer">Problem (tokenizer)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.tokenizers.Tokenizer 中实现。</strong></p>
+</blockquote>
+<p><code>dnnlpy</code> 实现支持 iterator 训练、单条和批量编码、解码、special-token 注册，以及单文件 JSON 加载和保存。相比直接返回 token id 列表，<code>encode()</code> 返回一个 <code>Encoding</code> 对象，其中包含 <code>ids</code>、<code>tokens</code> 和 <code>offsets</code>，方便同时获取 token 信息和原始文本位置。</p>
+<p>与 CS336 提供的 tokenizer 接口相比，当前实现存在一些差异。当前版本没有实现 <code>from_files(...)</code> 和 <code>encode_iterable(...)</code>，而是通过单个 JSON 文件保存完整 tokenizer 状态，并在加载时将 BPE vocabulary、merge rules 和 special tokens 恢复到现有 tokenizer 对象中。</p>
+</section>
+</section>
+<section id="tokenizer-experiments" class="level2">
+<h2 class="anchored" data-anchor-id="tokenizer-experiments">2.7 Tokenizer Experiments</h2>
+<section id="problem-tokenizer_experiments" class="level3">
+<h3 class="anchored" data-anchor-id="problem-tokenizer_experiments">Problem (tokenizer_experiments)</h3>
+</section>
+</section>
+<section id="basic-building-blocks" class="level2">
+<h2 class="anchored" data-anchor-id="basic-building-blocks">3.3 Basic Building Blocks</h2>
+<section id="problem-linear" class="level3">
+<h3 class="anchored" data-anchor-id="problem-linear">Problem (linear)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.nn.Linear 中实现。</strong></p>
+</blockquote>
+<p>CS336 的实现不要求 bias，并在构造函数中接受 <code>device</code> 和 <code>dtype</code>。<code>dnn.Linear</code> 的 bias 可选但默认开启，构造函数不接收 <code>device</code> 和 <code>dtype</code>，并使用 <code>kaiming_uniform</code> 初始化而不是作业指定的 <code>trunc_normal</code> 初始化。用于作业实现时应传入 <code>bias=False</code>，再调用 <code>.to(...)</code>。</p>
+<div id="44d674b6" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>linear <span class="op">=</span> dnn.Linear(<span class="dv">3</span>, <span class="dv">2</span>, bias<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> torch.tensor([[<span class="fl">1.0</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span>]])</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> linear(x)</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'weight.shape:'</span>, linear.weight.shape)</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'output.shape:'</span>, y.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>weight.shape: torch.Size([2, 3])
+output.shape: torch.Size([1, 2])</code></pre>
+</div>
+</div>
+</section>
+<section id="problem-embedding" class="level3">
+<h3 class="anchored" data-anchor-id="problem-embedding">Problem (embedding)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.nn.Embedding 中实现。</strong></p>
+</blockquote>
+<p>与 CS336 要求的不同，<code>dnn.Embedding</code> 构造函数不接受 <code>device</code> 或 <code>dtype</code>，需要在实例化后移动或转换模块。<code>dnnlpy</code> 实现还提供 <code>padding_idx</code>、<code>max_norm</code>、按词频缩放梯度、预训练权重和冻结等 PyTorch 兼容参数。初始化具有作业要求的标准正态均值和方差，但没有进行截断。</p>
+<div id="16bcd37a" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>embedding <span class="op">=</span> dnn.Embedding(num_embeddings<span class="op">=</span><span class="dv">8</span>, embedding_dim<span class="op">=</span><span class="dv">4</span>)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>token_ids <span class="op">=</span> torch.tensor([[<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">1</span>]])</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>embedded <span class="op">=</span> embedding(token_ids)</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'weight.shape:'</span>, embedding.weight.shape)</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'embedded.shape:'</span>, embedded.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>weight.shape: torch.Size([8, 4])
+embedded.shape: torch.Size([1, 3, 4])</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="transformer-block-components" class="level2">
+<h2 class="anchored" data-anchor-id="transformer-block-components">3.4 Transformer Block Components</h2>
+<section id="problem-rmsnorm" class="level3">
+<h3 class="anchored" data-anchor-id="problem-rmsnorm">Problem (rmsnorm)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.nn.RMSNorm 中实现。</strong></p>
+</blockquote>
+<p>和 CS336 一样，实现会把 <code>float16</code> 和 <code>bfloat16</code> 输入提升到 <code>float32</code> 计算归一化。<code>eps=None</code> 时从输入 dtype 的 machine epsilon 得到默认值，而不是固定 <code>1e-5</code>。它还支持多维 normalized shape 和可选 affine scaling，构造函数没有 <code>device</code> 或 <code>dtype</code> 参数。</p>
+<div id="a05d6e25" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>rms_norm <span class="op">=</span> dnn.RMSNorm(<span class="dv">4</span>, eps<span class="op">=</span><span class="fl">1e-5</span>)</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> torch.randn(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, dtype<span class="op">=</span>torch.float16)</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>normalized <span class="op">=</span> rms_norm(x)</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'normalized.shape:'</span>, normalized.shape)</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'normalized.dtype:'</span>, normalized.dtype)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>normalized.shape: torch.Size([2, 3, 4])
+normalized.dtype: torch.float32</code></pre>
+</div>
+</div>
+</section>
+<section id="problem-positionwise_feedforward" class="level3">
+<h3 class="anchored" data-anchor-id="problem-positionwise_feedforward">Problem (positionwise_feedforward)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.cs336.assignment1.SwiGLU 中实现。</strong></p>
+</blockquote>
+<p>这里实现的是作业要求的完整 position-wise feed-forward network，而不是只有 gated activation。它包含三个 projection：<span class="math inline">\(W_1\)</span> 和 <span class="math inline">\(W_3\)</span> 把 model dimension 投影到 hidden dimension，逐元素计算 <span class="math inline">\(\operatorname{SiLU}(W_1x) \odot W_3x\)</span>，再由 <span class="math inline">\(W_2\)</span> 投影回 model dimension。实现还提供可选 bias 和 output dropout；作业配置使用 <code>bias=False</code>、<code>dropout=0.0</code>。</p>
+<div id="a65a9cc7" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>ffn <span class="op">=</span> cs336.SwiGLU(embed_dim<span class="op">=</span><span class="dv">8</span>, hidden_dim<span class="op">=</span><span class="dv">24</span>, bias<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> torch.randn(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>)</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> ffn(x)</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'y.shape:'</span>, y.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>y.shape: torch.Size([2, 4, 8])</code></pre>
+</div>
+</div>
+</section>
+<section id="problem-rope" class="level3">
+<h3 class="anchored" data-anchor-id="problem-rope">Problem (rope)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.cs336.assignment1.RotaryPositionalEmbedding 中实现。</strong></p>
+</blockquote>
+<p>该模块按 head dimension 预计算每个位置的 sine/cosine buffer，并对最后一维相邻的偶数、奇数 feature 成对旋转。<code>token_pos</code> 可以省略，也可以显式传入，因此能够正确处理指定位置；buffer 不作为可训练参数，也不会写入 checkpoint。输入的 head dimension 必须为偶数，position 不能超过 <code>max_seq_len</code>。</p>
+<div id="4f127574" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>rope <span class="op">=</span> cs336.RotaryPositionalEmbedding(</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>    embed_dim<span class="op">=</span><span class="dv">4</span>,</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>    theta<span class="op">=</span><span class="fl">10000.0</span>,</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    max_seq_len<span class="op">=</span><span class="dv">16</span>,</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>query <span class="op">=</span> torch.randn(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">4</span>)</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>rotated <span class="op">=</span> rope(query, token_pos<span class="op">=</span>torch.arange(<span class="dv">5</span>))</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'rotated_q.shape:'</span>, rotated.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>rotated_q.shape: torch.Size([2, 3, 5, 4])</code></pre>
+</div>
+</div>
+</section>
+<section id="problem-softmax" class="level3">
+<h3 class="anchored" data-anchor-id="problem-softmax">Problem (softmax)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.nn.functional.softmax 中实现。</strong></p>
+</blockquote>
+<p>实现会先减去指定维度上的最大值再 exponentiate，符合数值稳定版本的要求。</p>
+<div id="6bb8ec31" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> torch.tensor([[<span class="fl">1000.0</span>, <span class="fl">1001.0</span>, <span class="fl">1002.0</span>]])</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>probs <span class="op">=</span> dF.softmax(scores, dim<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'probs:'</span>, probs)</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'probs.sum(dim=-1):'</span>, probs.<span class="bu">sum</span>(dim<span class="op">=-</span><span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>probs: tensor([[0.0900, 0.2447, 0.6652]])
+probs.sum(dim=-1): tensor([1.])</code></pre>
+</div>
+</div>
+</section>
+<section id="problem-scaled_dot_product_attention" class="level3">
+<h3 class="anchored" data-anchor-id="problem-scaled_dot_product_attention">Problem (scaled_dot_product_attention)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.nn.functional.scaled_dot_product_attention 中实现。</strong></p>
+</blockquote>
+<p>CS336 的 boolean mask 中 <code>True</code> 表示该位置允许参与 attention；<code>dnnlpy</code> 遵循 <code>nn.Transformer</code> 的约定，用 <code>True</code> 表示该位置被屏蔽。因此传入 <code>dnnlpy</code> 前需要取反。函数返回 <code>(output, weights)</code>，并额外支持 causal mask、dropout 和显式 scale。</p>
+<div id="9298c17a" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> torch.randn(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>)</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> torch.randn(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>)</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> torch.randn(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">5</span>)</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>mask <span class="op">=</span> torch.ones(<span class="dv">3</span>, <span class="dv">3</span>, dtype<span class="op">=</span>torch.<span class="bu">bool</span>).tril()</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>mask <span class="op">=</span> <span class="op">~</span>mask  <span class="co"># CS336's True -&gt; dnnlpy's False</span></span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>output, weights <span class="op">=</span> dF.scaled_dot_product_attention(q, k, v, attn_mask<span class="op">=</span>mask)</span>
+<span id="cb49-9"><a href="#cb49-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-10"><a href="#cb49-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'output.shape:'</span>, output.shape)</span>
+<span id="cb49-11"><a href="#cb49-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'weights.shape:'</span>, weights.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>output.shape: torch.Size([1, 2, 3, 5])
+weights.shape: torch.Size([1, 2, 3, 3])</code></pre>
+</div>
+</div>
+</section>
+<section id="problem-multihead_self_attention" class="level3">
+<h3 class="anchored" data-anchor-id="problem-multihead_self_attention">Problem (multihead_self_attention)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.cs336.assignment1.MultiheadSelfAttention 中实现。</strong></p>
+</blockquote>
+<p>Assignment 1 专用实现分别计算 Q、K、V projection，把最后一维拆成多个 attention heads，在 Q 和 K 上应用 RoPE，然后执行 causal scaled dot-product attention，最后合并 heads 并进行 output projection。默认路径复用 <code>dnnlpy.nn.functional.scaled_dot_product_attention</code>；<code>fast=True</code> 时使用 PyTorch fused SDPA。该接口只返回 attention output，不暴露 attention weights。</p>
+<div id="fde1bfd2" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>self_attn <span class="op">=</span> cs336.MultiheadSelfAttention(</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>    embed_dim<span class="op">=</span><span class="dv">8</span>,</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>    num_heads<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>    bias<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>    rope<span class="op">=</span>cs336.RotaryPositionalEmbedding(<span class="dv">4</span>, max_seq_len<span class="op">=</span><span class="dv">16</span>),</span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> torch.randn(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>)</span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> self_attn(x)</span>
+<span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-11"><a href="#cb51-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'y.shape:'</span>, y.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>y.shape: torch.Size([2, 4, 8])</code></pre>
+</div>
+</div>
+</section>
+<section id="problem-transformer_block" class="level3">
+<h3 class="anchored" data-anchor-id="problem-transformer_block">Problem (transformer_block)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.cs336.assignment1.TransformerBlock 中实现。</strong></p>
+</blockquote>
+<p>block 采用 pre-norm 结构。第一个 residual branch 为 causal self-attention，第二个 residual branch 为完整 SwiGLU feed-forward network：</p>
+<p><span class="math display">\[
+\begin{align}
+h &amp;= x + \operatorname{Attention}(\operatorname{RMSNorm}(x)) \\
+y &amp;= h + \operatorname{SwiGLU}(\operatorname{RMSNorm}(h))
+\end{align}
+\]</span></p>
+<div id="41bb860e" class="cell" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>rope <span class="op">=</span> cs336.RotaryPositionalEmbedding(</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>    embed_dim<span class="op">=</span><span class="dv">4</span>,</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>    theta<span class="op">=</span><span class="fl">10000.0</span>,</span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>    max_seq_len<span class="op">=</span><span class="dv">16</span>,</span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a>block <span class="op">=</span> cs336.TransformerBlock(</span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a>    embed_dim<span class="op">=</span><span class="dv">8</span>,</span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>    num_heads<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a>    hidden_dim<span class="op">=</span><span class="dv">24</span>,</span>
+<span id="cb53-10"><a href="#cb53-10" aria-hidden="true" tabindex="-1"></a>    bias<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb53-11"><a href="#cb53-11" aria-hidden="true" tabindex="-1"></a>    rope<span class="op">=</span>rope,</span>
+<span id="cb53-12"><a href="#cb53-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb53-13"><a href="#cb53-13" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> block(torch.randn(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>))</span>
+<span id="cb53-14"><a href="#cb53-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-15"><a href="#cb53-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'y.shape:'</span>, y.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>y.shape: torch.Size([2, 4, 8])</code></pre>
+</div>
+</div>
+</section>
+<section id="problem-transformer_lm" class="level3">
+<h3 class="anchored" data-anchor-id="problem-transformer_lm">Problem (transformer_lm)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.cs336.assignment1.TransformerLM 中实现。</strong></p>
+</blockquote>
+<p>模型由 token embedding、若干个 pre-norm Transformer blocks、final RMSNorm 和 vocabulary projection 组成。RoPE 在每个 block 的 attention 内应用，因此不需要 learned absolute-position embedding。实现检查输入必须为 <code>(batch, sequence)</code>，并拒绝超过 <code>block_size</code> 的序列；还支持可选 weight tying、dropout 和 fused attention 路径。</p>
+<div id="2f88f1ac" class="cell" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> cs336.TransformerLM(</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>    vocab_size<span class="op">=</span><span class="dv">128</span>,</span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>    block_size<span class="op">=</span><span class="dv">16</span>,</span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>    embed_dim<span class="op">=</span><span class="dv">32</span>,</span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>    num_layers<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a>    num_heads<span class="op">=</span><span class="dv">4</span>,</span>
+<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a>    hidden_dim<span class="op">=</span><span class="dv">96</span>,</span>
+<span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a>    bias<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb55-9"><a href="#cb55-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb55-10"><a href="#cb55-10" aria-hidden="true" tabindex="-1"></a>input_ids <span class="op">=</span> torch.randint(<span class="dv">0</span>, <span class="dv">128</span>, (<span class="dv">2</span>, <span class="dv">10</span>))</span>
+<span id="cb55-11"><a href="#cb55-11" aria-hidden="true" tabindex="-1"></a>logits <span class="op">=</span> model(input_ids)</span>
+<span id="cb55-12"><a href="#cb55-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-13"><a href="#cb55-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'logits.shape:'</span>, logits.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>logits.shape: torch.Size([2, 10, 128])</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="transformer-resource-accounting" class="level2">
+<h2 class="anchored" data-anchor-id="transformer-resource-accounting">3.5 Transformer Resource Accounting</h2>
+<section id="problem-transformer_accounting" class="level3">
+<h3 class="anchored" data-anchor-id="problem-transformer_accounting">Problem (transformer_accounting)</h3>
+<p>设词表大小为 <span class="math inline">\(V\)</span>、context length 为 <span class="math inline">\(T\)</span>、层数为 <span class="math inline">\(N\)</span>、model dimension 为 <span class="math inline">\(D\)</span>、attention head 数为 <span class="math inline">\(H\)</span>、feed-forward dimension 为 <span class="math inline">\(F\)</span>。假设 input/output embedding 不共享，且所有 linear 均无 bias，则参数量为：</p>
+<p><span class="math display">\[
+P = 2VD + N(4D^2 + 3DF + 2D) + D
+\]</span></p>
+<p>对 GPT-2 XL 形状：</p>
+<p><span class="math display">\[
+V = 50257, \quad T = 1024, \quad N = 48, \quad D = 1600, \quad H = 25, \quad F = 4288
+\]</span></p>
+<p>共有 1,640,452,800 个参数。其中，float32 大约占 6.56 GB（6.11 GiB）。</p>
+<p>单个序列的主要前向传播的 FLOPs 为：</p>
+<ul>
+<li>Attention Q/K/V/O projections：<span class="math inline">\(N \times 8T D^2\)</span>；</li>
+<li>Attention score 和 value products：<span class="math inline">\(N \times 4T^2 D\)</span>；</li>
+<li>SwiGLU feed-forward projections：<span class="math inline">\(N \times 6T D F\)</span>；</li>
+<li>Output LM head：<span class="math inline">\(2T D V\)</span>。</li>
+</ul>
+<p>总计约 <span class="math inline">\(3.5168\times 10^{12}\)</span> FLOPs。在 <span class="math inline">\(T=1024\)</span> 时 feed-forward 占主导；当 <span class="math inline">\(T=16384\)</span> 时，二次方 attention 约占 61.7%，总 forward cost 约为 <span class="math inline">\(1.3358\times 10^{14}\)</span> FLOPs。</p>
+<table class="caption-top table">
+<caption>表 1：GPT-2 系列模型前向传播 FLOPs 分布</caption>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Attention projections</th>
+<th>Attention score/value</th>
+<th>Feed-forward</th>
+<th>LM head</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Small</td>
+<td>19.9%</td>
+<td>13.3%</td>
+<td>39.8%</td>
+<td>27.1%</td>
+</tr>
+<tr class="even">
+<td>Medium</td>
+<td>24.8%</td>
+<td>12.4%</td>
+<td>50.1%</td>
+<td>12.7%</td>
+</tr>
+<tr class="odd">
+<td>Large</td>
+<td>27.3%</td>
+<td>10.9%</td>
+<td>54.3%</td>
+<td>7.4%</td>
+</tr>
+<tr class="even">
+<td>XL</td>
+<td>28.6%</td>
+<td>9.2%</td>
+<td>57.5%</td>
+<td>4.7%</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="training" class="level2">
+<h2 class="anchored" data-anchor-id="training">4 Training</h2>
+<section id="problem-cross_entropy" class="level3">
+<h3 class="anchored" data-anchor-id="problem-cross_entropy">Problem (cross_entropy)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.nn.functional.cross_entropy_loss 中实现。</strong></p>
+</blockquote>
+<p>CS336 把最后一维视作 vocabulary，并允许任意 leading dimensions。<code>dnnlpy</code> 遵循 PyTorch 约定：当 dim 大于 1 时，class dimension 是第 1 维。因此当 LM logits 的 shape 为 <code>(batch, sequence, vocab)</code> 时，需要先展平为 <code>(batch * sequence, vocab)</code>。实现还支持 class weights、ignored targets、soft targets、label smoothing 和多种 reduction。</p>
+<p>和 PyTorch 一样，<code>dnnlpy</code> 的 <code>cross_entropy_loss</code> 会在内部调用 <code>log_softmax</code>，因此不需要在外部显式计算 softmax。<code>log_softmax</code> 里调用 <code>logsumexp</code> 函数，使用数值稳定的方式计算 log-sum-exp。</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>在 PyTorch 2.13 中，引入了一个新模块，<code>nn.LinearCrossEntropyLoss</code>。它将 <code>Linear</code> 和 <code>CrossEntropyLoss</code> 结合在一起，采用流式处理，避免显式构造 logits tensor，从而节省内存和计算开销。详细内容请参考 <a href="https://pytorch.org/docs/stable/generated/torch.nn.LinearCrossEntropyLoss.html">PyTorch 官方文档</a>。</p>
+</div>
+</div>
+<div id="610ad765" class="cell" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>lm_logits <span class="op">=</span> torch.randn(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">5</span>)</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>targets <span class="op">=</span> torch.randint(<span class="dv">0</span>, <span class="dv">5</span>, (<span class="dv">2</span>, <span class="dv">3</span>))</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>loss <span class="op">=</span> dF.cross_entropy_loss(</span>
+<span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a>    lm_logits.reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">5</span>),</span>
+<span id="cb57-6"><a href="#cb57-6" aria-hidden="true" tabindex="-1"></a>    targets.reshape(<span class="op">-</span><span class="dv">1</span>),</span>
+<span id="cb57-7"><a href="#cb57-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb57-8"><a href="#cb57-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb57-9"><a href="#cb57-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'loss:'</span>, loss.item())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>loss: 1.564796805381775</code></pre>
+</div>
+</div>
+</section>
+<section id="problem-learning_rate_tuning" class="level3">
+<h3 class="anchored" data-anchor-id="problem-learning_rate_tuning">Problem (learning_rate_tuning)</h3>
+<p>对题目中的 quadratic SGD toy example，<code>lr=10</code> 比 <code>lr=1</code> 更快降低 loss；<code>lr=100</code> 虽然激进，但由于 schedule 按 <code>1 / sqrt(t + 1)</code> 衰减仍可能下降；<code>lr=1000</code> 的早期更新 overshoot 太大，因此发散。</p>
+<div id="9be84706" class="cell" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>lr_list <span class="op">=</span> [<span class="fl">1e0</span>, <span class="fl">1e1</span>, <span class="fl">1e2</span>, <span class="fl">1e3</span>]</span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>loss_list <span class="op">=</span> defaultdict(<span class="bu">list</span>)</span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> lr <span class="kw">in</span> lr_list:</span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>    weights <span class="op">=</span> nn.Parameter(<span class="dv">5</span> <span class="op">*</span> torch.randn(<span class="dv">10</span>, <span class="dv">10</span>))</span>
+<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>    optimizer <span class="op">=</span> dopt.SGD([weights], lr<span class="op">=</span>lr)</span>
+<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> step <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">10</span>):</span>
+<span id="cb59-9"><a href="#cb59-9" aria-hidden="true" tabindex="-1"></a>        loss <span class="op">=</span> weights.<span class="bu">pow</span>(<span class="dv">2</span>).mean()</span>
+<span id="cb59-10"><a href="#cb59-10" aria-hidden="true" tabindex="-1"></a>        loss.backward()</span>
+<span id="cb59-11"><a href="#cb59-11" aria-hidden="true" tabindex="-1"></a>        loss_list[lr].append(loss.item())</span>
+<span id="cb59-12"><a href="#cb59-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-13"><a href="#cb59-13" aria-hidden="true" tabindex="-1"></a>        optimizer.step()</span>
+<span id="cb59-14"><a href="#cb59-14" aria-hidden="true" tabindex="-1"></a>        optimizer.zero_grad()</span>
+<span id="cb59-15"><a href="#cb59-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-16"><a href="#cb59-16" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame(loss_list)</span>
+<span id="cb59-17"><a href="#cb59-17" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> df.set_axis([<span class="ss">f'lr=</span><span class="sc">{</span>lr<span class="sc">}</span><span class="ss">'</span> <span class="cf">for</span> lr <span class="kw">in</span> lr_list], axis<span class="op">=</span><span class="st">'columns'</span>)</span>
+<span id="cb59-18"><a href="#cb59-18" aria-hidden="true" tabindex="-1"></a>ipy.display(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">lr=1.0</th>
+<th data-quarto-table-cell-role="th">lr=10.0</th>
+<th data-quarto-table-cell-role="th">lr=100.0</th>
+<th data-quarto-table-cell-role="th">lr=1000.0</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>27.769342</td>
+<td>24.125189</td>
+<td>23.872734</td>
+<td>2.906421e+01</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>26.669676</td>
+<td>15.440120</td>
+<td>23.872734</td>
+<td>1.049218e+04</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>25.613554</td>
+<td>9.881676</td>
+<td>23.872730</td>
+<td>3.787677e+06</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>24.599258</td>
+<td>6.324273</td>
+<td>23.872730</td>
+<td>1.367351e+09</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>23.625128</td>
+<td>4.047534</td>
+<td>23.872730</td>
+<td>4.936137e+11</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>22.689575</td>
+<td>2.590422</td>
+<td>23.872730</td>
+<td>1.781946e+14</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>21.791065</td>
+<td>1.657870</td>
+<td>23.872730</td>
+<td>6.432824e+16</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>20.928139</td>
+<td>1.061037</td>
+<td>23.872730</td>
+<td>2.322249e+19</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>20.099384</td>
+<td>0.679064</td>
+<td>23.872726</td>
+<td>8.383319e+21</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">9</th>
+<td>19.303450</td>
+<td>0.434601</td>
+<td>23.872730</td>
+<td>3.026378e+24</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="problem-adamw" class="level3">
+<h3 class="anchored" data-anchor-id="problem-adamw">Problem (adamw)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.optim.AdamW 中实现。</strong></p>
+</blockquote>
+<p>实现并维护一阶矩和二阶矩，进行 bias correction，并把 decoupled weight decay 直接应用到 parameter。它是 <code>optim.Optimizer</code> 的 subclass，支持 parameter groups 和 state dict。</p>
+<div id="34da3539" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>params <span class="op">=</span> nn.Parameter(torch.tensor([<span class="fl">1.0</span>, <span class="op">-</span><span class="fl">1.0</span>]))</span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>optimizer <span class="op">=</span> dopt.AdamW([params], lr<span class="op">=</span><span class="fl">1e-3</span>, weight_decay<span class="op">=</span><span class="fl">0.01</span>)</span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>loss <span class="op">=</span> params.square().<span class="bu">sum</span>()</span>
+<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>loss.backward()</span>
+<span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb60-7"><a href="#cb60-7" aria-hidden="true" tabindex="-1"></a>optimizer.step()</span>
+<span id="cb60-8"><a href="#cb60-8" aria-hidden="true" tabindex="-1"></a>optimizer.zero_grad()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="problem-adamw_accounting" class="level3">
+<h3 class="anchored" data-anchor-id="problem-adamw_accounting">Problem (adamw_accounting)</h3>
+<p>设 parameter elements 为 <span class="math inline">\(P\)</span>、需要保存的 activation elements 为 <span class="math inline">\(A\)</span>，float32 peak memory 可以近似为 <span class="math inline">\(16P + 4A\)</span> bytes：parameters 占 <span class="math inline">\(4P\)</span>、gradients 占 <span class="math inline">\(4P\)</span>、两个 AdamW moments 占 <span class="math inline">\(8P\)</span>、activations 占 <span class="math inline">\(4A\)</span>。使用：</p>
+<p><span class="math display">\[
+A \approx B[N(8TD + 2HT^2 + 4TF) + TD + 2TV]
+\]</span></p>
+<p>GPT-2 XL 中，有：</p>
+<p><span class="math display">\[
+P = 1,640,452,800 \qquad A \approx 4,093,347,840 \times B
+\]</span></p>
+<p>总显存近似为：</p>
+<p><span class="math display">\[
+16.373 \mathrm{GB} \times B + 26.247 \mathrm{GB}
+\]</span></p>
+<p>按这个粗略模型，80 GB 显存最多容纳 3 个 batch。</p>
+<p>AdamW 自身对 <span class="math inline">\(P\)</span> 是线性复杂度，每 step 大约 <span class="math inline">\(14P\)</span> scalar FLOPs。按题目给定的 batch 1024、400K steps、backward cost 为 forward 的两倍、有效算力为 <span class="math inline">\(0.5 \times 495\,\mathrm{TFLOP/s}\)</span>，训练约需 4,850 小时。相较于模型的 forward 和backward，optimizer 自身的 FLOPs 可忽略。</p>
+</section>
+<section id="problem-learning_rate_schedule" class="level3">
+<h3 class="anchored" data-anchor-id="problem-learning_rate_schedule">Problem (learning_rate_schedule)</h3>
+</section>
+<section id="problem-gradient_clipping" class="level3">
+<h3 class="anchored" data-anchor-id="problem-gradient_clipping">Problem (gradient_clipping)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.nn.utils.clip_grad_norm_ 中实现。</strong></p>
+</blockquote>
+<p>当使用 L2 范数时，<code>clip_grad_norm_</code> 会在所有 parameter gradients 上计算 global norm，在超出阈值时原地缩放，并返回 clipping 之前的 norm。<code>dnnlpy</code> 还支持其他 norm orders、non-finite check 和 foreach 参数。</p>
+<div id="8c7f1379" class="cell" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>params <span class="op">=</span> torch.tensor([<span class="fl">3.0</span>, <span class="fl">4.0</span>])</span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>params.grad <span class="op">=</span> torch.tensor([<span class="fl">6.0</span>, <span class="fl">8.0</span>])</span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a>norm <span class="op">=</span> dnn.utils.clip_grad_norm_([params], max_norm<span class="op">=</span><span class="fl">1.0</span>)</span>
+<span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb61-6"><a href="#cb61-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Before:'</span>, norm.item())</span>
+<span id="cb61-7"><a href="#cb61-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'After:'</span>, params.grad.norm().item())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Before: 10.0
+After: 0.9999999403953552</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="training-loop" class="level2">
+<h2 class="anchored" data-anchor-id="training-loop">5 Training Loop</h2>
+<section id="problem-data_loading" class="level3">
+<h3 class="anchored" data-anchor-id="problem-data_loading">Problem (data_loading)</h3>
+<blockquote class="blockquote">
+<p><strong>dnnlpy 状态：已在 dnnlpy.cs336.assignment1.get_batch 中实现。</strong></p>
+</blockquote>
+<p><code>get_batch</code> 从一维 token stream 随机抽取连续 window，并构造偏移一位的 next-token targets，再把完整 batch 移动到指定 device。它接收 <code>torch.Tensor</code>；如果数据最初通过 <code>np.memmap</code> 加载，需要先使用 <code>torch.from_numpy</code> 建立 tensor view。<code>block_size</code> 对应题目中的 <code>context_length</code>。</p>
+<div id="711d6b24" class="cell" data-execution_count="25">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>stream <span class="op">=</span> torch.arange(<span class="dv">100</span>, dtype<span class="op">=</span>torch.<span class="bu">long</span>)</span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>inputs, targets <span class="op">=</span> cs336.get_batch(</span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>    stream,</span>
+<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a>    block_size<span class="op">=</span><span class="dv">8</span>,</span>
+<span id="cb63-5"><a href="#cb63-5" aria-hidden="true" tabindex="-1"></a>    batch_size<span class="op">=</span><span class="dv">4</span>,</span>
+<span id="cb63-6"><a href="#cb63-6" aria-hidden="true" tabindex="-1"></a>    device<span class="op">=</span><span class="st">'cpu'</span>,</span>
+<span id="cb63-7"><a href="#cb63-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb63-8"><a href="#cb63-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb63-9"><a href="#cb63-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'inputs.shape:'</span>, inputs.shape)</span>
+<span id="cb63-10"><a href="#cb63-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'next_tokens.shape:'</span>, targets.shape)</span>
+<span id="cb63-11"><a href="#cb63-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb63-12"><a href="#cb63-12" aria-hidden="true" tabindex="-1"></a>flag <span class="op">=</span> torch.equal(inputs[:, <span class="dv">1</span>:], targets[:, :<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb63-13"><a href="#cb63-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Is inputs[:, 1:] equal to targets[:, :-1]?'</span>, flag)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>inputs.shape: torch.Size([4, 8])
+next_tokens.shape: torch.Size([4, 8])
+Is inputs[:, 1:] equal to targets[:, :-1]? True</code></pre>
+</div>
+</div>
+</section>
+<section id="problem-checkpointing" class="level3">
+<h3 class="anchored" data-anchor-id="problem-checkpointing">Problem (checkpointing)</h3>
+</section>
+<section id="problem-training_together" class="level3">
+<h3 class="anchored" data-anchor-id="problem-training_together">Problem (training_together)</h3>
+</section>
+</section>
+<section id="decoding" class="level2">
+<h2 class="anchored" data-anchor-id="decoding">6 Decoding</h2>
+<section id="problem-decoding" class="level3">
+<h3 class="anchored" data-anchor-id="problem-decoding">Problem (decoding)</h3>
+</section>
+</section>
+<section id="experiments" class="level2">
+<h2 class="anchored" data-anchor-id="experiments">7 Experiments</h2>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

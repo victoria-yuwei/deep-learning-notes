@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="jshn9515">
+<meta name="dcterms.date" content="2026-08-30">
+
+<title>C224N Assignment 3：Self-Attention 和 Transformers</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="assignment3_files/libs/clipboard/clipboard.min.js"></script>
+<script src="assignment3_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="assignment3_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="assignment3_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="assignment3_files/libs/quarto-html/popper.min.js"></script>
+<script src="assignment3_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="assignment3_files/libs/quarto-html/anchor.min.js"></script>
+<link href="assignment3_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="assignment3_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="assignment3_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="assignment3_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="assignment3_files/libs/bootstrap/bootstrap-7a1ba01e1618e08d8f307002997fc2d6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">C224N Assignment 3：Self-Attention 和 Transformers</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>jshn9515 </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026-08-30</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">2026-08-30</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>本次作业将探究 Transformer —— 当前前沿大语言模型（LLM）中占主导地位的架构。</p>
+<p>本次作业包含三个问题：</p>
+<ul>
+<li>第一部分中，你将建立对 Transformer 中自注意力机制如何工作的直觉；</li>
+<li>第二部分中，你将推导位置编码（Positional Encoding）的一些性质；</li>
+<li>第三部分中，你将从零开始编写一个 Transformer，并在本地训练它。</li>
+</ul>
+<section id="注意力机制探索-14-pts" class="level2">
+<h2 class="anchored" data-anchor-id="注意力机制探索-14-pts">1. 注意力机制探索 (14 pts)</h2>
+<p>多头自注意力（Multi-Head Self-Attention）是 Transformer 的核心建模组件。在本题中，我们将练习使用自注意力的相关公式，并说明为什么多头自注意力相比单头自注意力可能更有优势。</p>
+<p>回顾一下，注意力机制可以看作是对以下对象执行的一种运算：</p>
+<ul>
+<li>一个 query 向量：<span class="math inline">\(q \in \mathbb{R}^d\)</span>；</li>
+<li>一组 key 向量：<span class="math inline">\(\{k_1, \ldots, k_n\}\)</span>，其中 <span class="math inline">\(k_i \in \mathbb{R}^d\)</span>。</li>
+<li>一组 value 向量：<span class="math inline">\(\{v_1, \ldots, v_n\}\)</span>，其中 <span class="math inline">\(v_i \in \mathbb{R}^d\)</span>；</li>
+</ul>
+<p>多头自注意力的输出是一个向量 <span class="math inline">\(c \in \mathbb{R}^d\)</span>，它是对值向量的加权平均：</p>
+<p><span class="math display">\[
+\begin{align}
+c &amp;= \sum_{i=1}^{n} v_i \alpha_i \\
+\alpha_i &amp;= \frac{\exp(k_i^\top q)}{\sum_{j=1}^{n} \exp(k_j^\top q)}
+\end{align}
+\]</span></p>
+<p>其中，<span class="math inline">\(\alpha = \{\alpha_1, \ldots, \alpha_n\}\)</span> 被称为注意力权重（attention weights）。注意，输出 <span class="math inline">\(c \in \mathbb{R}^d\)</span> 是对各个值向量进行的加权平均，而权重由 <span class="math inline">\(\alpha\)</span> 决定。</p>
+<section id="a-注意力中的复制-3-pts" class="level3">
+<h3 class="anchored" data-anchor-id="a-注意力中的复制-3-pts">1.a 注意力中的复制 (3 pts)</h3>
+<p>注意力机制的一个优点是：把某个值向量复制到输出 <span class="math inline">\(c\)</span> 中尤其容易。本题将说明为什么会这样。</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 1.a(i) (2 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>在注意力机制中，分布 <span class="math inline">\(\alpha\)</span> 通常比较分散，也就是说，概率质量会分布在许多不同的 <span class="math inline">\(\alpha_i\)</span> 上。不过情况并非总是如此。请用一句话说明：当类别分布 <span class="math inline">\(\alpha\)</span> 把几乎全部权重都放到某个 <span class="math inline">\(\alpha_j\)</span> 上，即：</p>
+<p><span class="math display">\[
+\alpha_j \gg \sum_{i \ne j} \alpha_i, \quad \forall i, \exists j \in \{1, 2, \ldots, n\}
+\]</span></p>
+<p>时，查询向量 <span class="math inline">\(q\)</span> 和键向量 <span class="math inline">\(\{k_1, \ldots, k_n\}\)</span> 必须满足什么条件？</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 1.a(i)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>必须满足 <span class="math inline">\(q\)</span> 和某个 <span class="math inline">\(k_j\)</span> 的点积显著大于和其他 <span class="math inline">\(k_i\)</span> 的点积。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 1.a(ii) (1 pt)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>请描述输出 <span class="math inline">\(c\)</span> 会是什么样子。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 1.a(ii)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>在 1.a(i) 条件下，</p>
+<p><span class="math display">\[
+\alpha_j \approx 1, \quad \alpha_i \approx 0, \quad \forall i \ne j
+\]</span></p>
+<p>而输出是：</p>
+<p><span class="math display">\[
+c = \sum_{i=1}^{n} v_i \alpha_i \approx v_j
+\]</span></p>
+<p>也就是说，输出 <span class="math inline">\(c\)</span> 会非常接近值向量 <span class="math inline">\(v_j\)</span>。</p>
+</div>
+</div>
+</section>
+<section id="b-两个向量的平均-2-pts" class="level3">
+<h3 class="anchored" data-anchor-id="b-两个向量的平均-2-pts">1.b 两个向量的平均 (2 pts)</h3>
+<p>Transformer 模型不一定只关注一个向量 <span class="math inline">\(v_j\)</span>，它也可能希望同时整合多个源向量中的信息。</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 1.b (2 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>考虑这样一种情况：我们希望同时整合两个向量 <span class="math inline">\(v_a\)</span> 和 <span class="math inline">\(v_b\)</span> 的信息，它们对应的键向量分别为 <span class="math inline">\(k_a\)</span> 和 <span class="math inline">\(k_b\)</span>。</p>
+<p>假设：</p>
+<ol type="1">
+<li>所有键向量两两正交，即对于所有 <span class="math inline">\(i \ne j\)</span>，都有 <span class="math inline">\(k_i^\top k_j = 0\)</span>；</li>
+<li>所有键向量的范数都为 1。</li>
+</ol>
+<p>请找出查询向量 <span class="math inline">\(q\)</span> 的一个表达式，使得</p>
+<p><span class="math display">\[
+c \approx \frac{1}{2}(v_a + v_b)
+\]</span></p>
+<p>并说明你的答案为什么成立。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 1.b
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>可以取</p>
+<p><span class="math display">\[
+q = \lambda(k_a + k_b)
+\]</span></p>
+<p>其中，<span class="math inline">\(\lambda\)</span> 是一个很大的正数。</p>
+<p>由于所有 <span class="math inline">\(k_i\)</span> 两两正交，且 <span class="math inline">\(\|k_i\| = 1\)</span>，所以：</p>
+<p><span class="math display">\[
+k_a^\top q = \lambda k_a^\top (k_a + k_b) = \lambda
+\]</span></p>
+<p>同理，</p>
+<p><span class="math display">\[
+k_b^\top q = \lambda k_b^\top (k_a + k_b) = \lambda
+\]</span></p>
+<p>而对于任意 <span class="math inline">\(i \ne a, b\)</span>，我们有：</p>
+<p><span class="math display">\[
+k_i^\top q = \lambda k_i^\top (k_a + k_b) = 0
+\]</span></p>
+<p>于是 softmax 的分数大致是：</p>
+<p><span class="math display">\[
+\alpha_a = \alpha_b = \frac{e^{\lambda}}{2e^{\lambda} + (n-2)}
+\]</span></p>
+<p>其他位置则是：</p>
+<p><span class="math display">\[
+\alpha_i = \frac{1}{2e^{\lambda} + (n-2)}
+\]</span></p>
+<p>当 <span class="math inline">\(\lambda\)</span> 很大时，</p>
+<p><span class="math display">\[
+\alpha_a \approx \alpha_b \approx \frac{1}{2}, \quad \alpha_i \approx 0, \quad \forall i \ne a, b
+\]</span></p>
+<p>因此</p>
+<p><span class="math display">\[
+c = \sum_{i=1}^{n} v_i \alpha_i \approx \frac{1}{2}(v_a + v_b)
+\]</span></p>
+</div>
+</div>
+</section>
+<section id="c-单头注意力的缺点-5-pts" class="level3">
+<h3 class="anchored" data-anchor-id="c-单头注意力的缺点-5-pts">1.c 单头注意力的缺点 (5 pts)</h3>
+<p>在上一部分中我们看到，单头注意力可以同时等量关注两个值向量。同样的思想也很容易推广到任意一个值向量子集。不过，在本题中我们将看到，实际使用这种方法并不理想。</p>
+<p>考虑一组键向量 <span class="math inline">\(\{k_1, \ldots, k_n\}\)</span>。现在这些键向量是随机采样得到的：</p>
+<p><span class="math display">\[
+k_i \sim \mathcal{N}(\mu_i, \Sigma_i)
+\]</span></p>
+<p>其中，均值 <span class="math inline">\(\mu_i \in \mathbb{R}^d\)</span> 是已知的，但协方差矩阵 <span class="math inline">\(\Sigma_i\)</span> 是未知的。</p>
+<p>进一步假设所有均值向量 <span class="math inline">\(\mu_i\)</span> 两两正交，即当 <span class="math inline">\(i \ne j\)</span> 时，</p>
+<p><span class="math display">\[
+\mu_i^\top \mu_j = 0
+\]</span></p>
+<p>并且它们都是单位向量：</p>
+<p><span class="math display">\[
+\|\mu_i\| = 1
+\]</span></p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 1.c(i) (2 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>假设所有协方差矩阵均为</p>
+<p><span class="math display">\[
+\Sigma_i = \alpha I, \quad \forall i \in \{1, 2, \ldots, n\}
+\]</span></p>
+<p>其中，<span class="math inline">\(\alpha\)</span> 趋近于 0。</p>
+<p>请用 <span class="math inline">\(\mu_i\)</span> 表示并设计一个查询向量 <span class="math inline">\(q\)</span>，使得和之前一样：</p>
+<p><span class="math display">\[
+c \approx \frac{1}{2}(v_a + v_b)
+\]</span></p>
+<p>并简要说明为什么它有效。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 1.c(i)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>可以取</p>
+<p><span class="math display">\[
+q = \lambda(k_a + k_b)
+\]</span></p>
+<p>其中，<span class="math inline">\(\lambda\)</span> 是一个很大的正数。</p>
+<p>因为 <span class="math inline">\(\alpha \to 0\)</span>，所以</p>
+<p><span class="math display">\[
+k_i \sim \mathcal{N}(\mu_i, \alpha I) \approx \mathcal{N}(\mu_i, 0) = \mu_i
+\]</span></p>
+<p>意味着 <span class="math inline">\(k_i \approx \mu_i\)</span>。</p>
+<p>其余部分同上题 1.b 的推导，最终得到：</p>
+<p><span class="math display">\[
+c \approx \frac{1}{2}(v_a + v_b)
+\]</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 1.c(ii) (3 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>虽然单头注意力能够抵抗键向量的小幅扰动，但某些较大的扰动可能会带来更严重的问题。在某些情况下，某个键向量 <span class="math inline">\(k_a\)</span> 的范数可能比其他键更大或更小，但它仍然大致沿着与 <span class="math inline">\(\mu_a\)</span> 相同的方向。</p>
+<p>例如，考虑第 <span class="math inline">\(a\)</span> 个元素具有如下协方差矩阵：</p>
+<p><span class="math display">\[
+\Sigma_a = \alpha I + \frac{1}{2}(\mu_a \mu_a^\top)
+\]</span></p>
+<p>其中，<span class="math inline">\(\alpha\)</span> 趋近于 0。这会使 <span class="math inline">\(k_a\)</span> 大致指向与 <span class="math inline">\(\mu_a\)</span> 相同的方向，但其长度会有较大的方差。</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/key-distribution.svg" class="img-fluid figure-img" style="width:50.0%"></p>
+<figcaption>图 1.3.2 <span class="math inline">\(\mu_a\)</span> 向量以及 <span class="math inline">\(k_a\)</span> 可能的取值范围</figcaption>
+</figure>
+</div>
+<p>进一步，令所有 <span class="math inline">\(i \ne a\)</span> 的键向量满足：</p>
+<p><span class="math display">\[
+\Sigma_i = \alpha I
+\]</span></p>
+<p>当你多次采样 <span class="math inline">\(\{k_1, \ldots, k_n\}\)</span>，并使用你在 1.c(i) 中定义的查询向量 <span class="math inline">\(q\)</span> 时，对于不同的采样结果，你预期向量 <span class="math inline">\(c\)</span> 从定性上看会是什么样子？请思考它与 1.c(i) 中的情况有何不同，以及 <span class="math inline">\(c\)</span> 的方差会受到什么影响。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 1.c(ii)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>由于：</p>
+<p><span class="math display">\[
+\Sigma_a = \alpha I + \frac{1}{2} \mu_a\mu_a^\top
+\]</span></p>
+<p><span class="math inline">\(k_a\)</span> 会主要沿着 <span class="math inline">\(\mu_a\)</span> 的方向波动，并且其长度具有较大的方差；而其他 <span class="math inline">\(k_i\)</span> 仍然因为 <span class="math inline">\(\Sigma_i = \alpha I\)</span> 且 <span class="math inline">\(\alpha \to 0\)</span> 而非常接近对应的 <span class="math inline">\(\mu_i\)</span>。</p>
+<p>继续使用 1.c(i) 中的</p>
+<p><span class="math display">\[
+q = \lambda(\mu_a+\mu_b)
+\]</span></p>
+<p>则 <span class="math inline">\(k_b^\top q\)</span> 仍然大约为 <span class="math inline">\(\lambda\)</span>，比较稳定；但是 <span class="math inline">\(k_a^\top q\)</span> 会随着 <span class="math inline">\(k_a\)</span> 的长度变化而产生较大的波动。</p>
+<p>因此，在不同的 key 采样下，softmax 分配给 <span class="math inline">\(a\)</span> 和 <span class="math inline">\(b\)</span> 的注意力权重可能发生明显变化。当 <span class="math inline">\(k_a\)</span> 的长度较大时，注意力会更多集中在 <span class="math inline">\(v_a\)</span> 上；当 <span class="math inline">\(k_a\)</span> 的长度较小时，则会更多集中在 <span class="math inline">\(v_b\)</span> 上。因此，输出</p>
+<p><span class="math display">\[
+c = \sum_i\alpha_i v_i
+\]</span></p>
+<p>不再稳定地接近</p>
+<p><span class="math display">\[
+\frac{1}{2}(v_a+v_b)
+\]</span></p>
+<p>而会在不同样本之间产生更大的变化，即 <span class="math inline">\(c\)</span> 的方差会比 1.c(i) 明显增大。</p>
+</div>
+</div>
+</section>
+<section id="d-多头注意力的优点-3-pts" class="level3">
+<h3 class="anchored" data-anchor-id="d-多头注意力的优点-3-pts">1.d 多头注意力的优点 (3 pts)</h3>
+<p>现在我们来看看多头注意力的一些优势。</p>
+<p>我们考虑一个简化版的多头注意力。它与前面介绍的单头自注意力基本相同。区别在于：现在定义两个查询向量 <span class="math inline">\(q_1\)</span> 和 <span class="math inline">\(q_2\)</span>，从而得到两个向量 <span class="math inline">\(c_1\)</span> 和 <span class="math inline">\(c_2\)</span>。每个 <span class="math inline">\(c_i\)</span> 都是使用对应查询向量进行一次单头注意力后得到的输出。</p>
+<p>多头注意力最终的输出是二者的平均：</p>
+<p><span class="math display">\[
+\frac{1}{2}(c_1 + c_2)
+\]</span></p>
+<p>与 1.c 一样，考虑一组随机采样的键向量</p>
+<p><span class="math display">\[
+\{k_1, \ldots, k_n\}, \qquad k_i \sim \mathcal{N}(\mu_i, \Sigma_i)
+\]</span></p>
+<p>其中，均值 <span class="math inline">\(\mu_i\)</span> 已知，但协方差 <span class="math inline">\(\Sigma_i\)</span> 未知。</p>
+<p>同样假设所有均值向量 <span class="math inline">\(\mu_i\)</span> 两两正交，即当 <span class="math inline">\(i \ne j\)</span> 时：</p>
+<p><span class="math display">\[
+\mu_i^\top \mu_j = 0
+\]</span></p>
+<p>并且均为单位范数：</p>
+<p><span class="math display">\[
+\|\mu_i\| = 1
+\]</span></p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 1.d(i) (1 pt)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>假设所有协方差矩阵均为</p>
+<p><span class="math display">\[
+\Sigma_i = \alpha I
+\]</span></p>
+<p>其中，<span class="math inline">\(\alpha\)</span> 趋近于 0。</p>
+<p>请用 <span class="math inline">\(\mu_i\)</span> 表示并设计 <span class="math inline">\(q_1\)</span> 和 <span class="math inline">\(q_2\)</span>，使得 <span class="math inline">\(c\)</span> 近似等于</p>
+<p><span class="math display">\[
+\frac{1}{2}(v_a + v_b)
+\]</span></p>
+<p>注意，<span class="math inline">\(q_1\)</span> 和 <span class="math inline">\(q_2\)</span> 应当具有不同的表达式。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 1.d(i)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>可以取</p>
+<p><span class="math display">\[
+q_1 = \lambda\mu_a, \qquad q_2 = \lambda\mu_b
+\]</span></p>
+<p>其中，<span class="math inline">\(\lambda\)</span> 是一个很大的正数。</p>
+<p>由于 <span class="math inline">\(\alpha \to 0\)</span>，有：</p>
+<p><span class="math display">\[
+k_i \approx \mu_i
+\]</span></p>
+<p>因此，第一个 attention head 会将几乎全部注意力放在 <span class="math inline">\(v_a\)</span> 上，从而得到</p>
+<p><span class="math display">\[
+c_1\approx v_a
+\]</span></p>
+<p>第二个 attention head 会将几乎全部注意力放在 <span class="math inline">\(v_b\)</span> 上，从而得到</p>
+<p><span class="math display">\[
+c_2\approx v_b
+\]</span></p>
+<p>最终输出为：</p>
+<p><span class="math display">\[
+c = \frac{1}{2}(c_1+c_2) \approx \frac{1}{2}(v_a + v_b)
+\]</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 1.d(ii) (2 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>假设</p>
+<p><span class="math display">\[
+\Sigma_a = \alpha I + \frac{1}{2}(\mu_a\mu_a^\top)
+\]</span></p>
+<p>其中，<span class="math inline">\(\alpha\)</span> 趋近于 0，并且对于所有 <span class="math inline">\(i \ne a\)</span>，均有：</p>
+<p><span class="math display">\[
+\Sigma_i = \alpha I
+\]</span></p>
+<p>使用你在 1.d(i) 中设计的查询向量 <span class="math inline">\(q_1\)</span> 和 <span class="math inline">\(q_2\)</span>。对于不同的键向量采样结果，你从定性上预期输出 <span class="math inline">\(c\)</span> 会是什么样子？请从 <span class="math inline">\(c_1\)</span> 和 <span class="math inline">\(c_2\)</span> 的方差角度简要解释。你可以忽略 <span class="math inline">\(k_a^\top q_i &lt; 0\)</span> 的情况。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 1.d(ii)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>仍然使用</p>
+<p><span class="math display">\[
+q_1 = \lambda\mu_a, \qquad q_2 = \lambda\mu_b
+\]</span></p>
+<p>虽然 <span class="math inline">\(k_a\)</span> 在 <span class="math inline">\(\mu_a\)</span> 方向上的长度具有较大的方差，但只要忽略 <span class="math inline">\(k_a^\top q_1&lt;0\)</span> 的情况，第一个 head 仍然会主要关注 <span class="math inline">\(v_a\)</span>，因此</p>
+<p><span class="math display">\[
+c_1\approx v_a
+\]</span></p>
+<p>其输出方差较小。</p>
+<p>对于第二个 head，由于</p>
+<p><span class="math display">\[
+\mu_a^\top \mu_b = 0
+\]</span></p>
+<p><span class="math inline">\(k_a\)</span> 沿 <span class="math inline">\(\mu_a\)</span> 方向的长度变化几乎不会影响 <span class="math inline">\(k_a^\top q_2\)</span>，因此第二个 head 仍然稳定地关注 <span class="math inline">\(v_b\)</span>，得到</p>
+<p><span class="math display">\[
+c_2\approx v_b
+\]</span></p>
+<p>其方差也很小。</p>
+<p>因此，对于不同的 key 采样，最终输出</p>
+<p><span class="math display">\[
+c = \frac{1}{2}(c_1 + c_2)
+\]</span></p>
+<p>仍然会稳定地接近</p>
+<p><span class="math display">\[
+\frac{1}{2}(v_a + v_b)
+\]</span></p>
+<p>其方差比单头注意力中的情况小得多。</p>
+<p>至于为什么要忽略 <span class="math inline">\(k_a^\top q_i &lt; 0\)</span> 的情况？因为如果 <span class="math inline">\(k_a^\top q_i &lt; 0\)</span>，这时 <span class="math inline">\(a\)</span> 的 attention score 反而可能比那些接近 0 的其他 key 还低，于是 softmax 就不会选 <span class="math inline">\(a\)</span> 了，导致</p>
+<p><span class="math display">\[
+c_1 \not\approx v_a
+\]</span></p>
+<p>这样一来，题目就不再只是讨论 key 的长度波动会不会让 multi-head 的输出方差变大，而会混入一个更严重的问题：这个 head 直接选错目标了。所以，我们假设 <span class="math inline">\(k_a\)</span> 仍然朝大致正确的方向，只讨论它的大小变化，而不讨论方向翻转导致 attention 完全失效的极端情况。</p>
+</div>
+</div>
+</section>
+<section id="多头注意力的优势总结-1-pt" class="level3">
+<h3 class="anchored" data-anchor-id="多头注意力的优势总结-1-pt">1.5 多头注意力的优势总结 (1 pt)</h3>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 1.e (1 pt)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>基于 1.d，请简要总结：多头注意力是如何克服你在 1.c 中发现的单头注意力缺点的？</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 1.e
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>单头注意力需要用一个查询向量同时维持多个 key 之间的注意力权重平衡，因此当某个 key 的长度发生较大波动时，softmax 权重可能明显偏向其中一个 value，使输出具有较大的方差。</p>
+<p>多头注意力则可以让不同的 head 分别关注不同的 value，例如令 <span class="math inline">\(q_1\)</span> 主要关注 <span class="math inline">\(v_a\)</span>，令 <span class="math inline">\(q_2\)</span> 主要关注 <span class="math inline">\(v_b\)</span>，再对各个 head 的输出进行平均。这样就不需要依赖单个 softmax 在多个 key 之间精确维持平衡，因此对 key 的长度扰动更加稳定，最终输出的方差也更小。</p>
+</div>
+</div>
+</section>
+</section>
+<section id="位置嵌入探索-6-pts" class="level2">
+<h2 class="anchored" data-anchor-id="位置嵌入探索-6-pts">2. 位置嵌入探索 (6 pts)</h2>
+<p><strong>位置嵌入（Position Embedding）</strong>是 Transformer 架构中的重要组成部分，它使模型能够根据 token 在序列中的位置来区分不同 token。在本题中，我们将探讨 Transformer 为什么需要位置嵌入，以及位置嵌入可以如何设计。</p>
+<p>回顾一下，Transformer 架构中的关键组件包括自注意力层（self-attention）和前馈神经网络层（FFN）。给定输入张量 <span class="math inline">\(X \in \mathbb{R}^{T \times d}\)</span>，<span class="math inline">\(T\)</span> 为序列长度，<span class="math inline">\(d\)</span> 为隐藏维度，自注意力层执行以下计算：</p>
+<p><span class="math display">\[
+Q = XW_Q, \qquad K = XW_K, \qquad V = XW_V
+\]</span></p>
+<p><span class="math display">\[
+H = \operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d}}\right)V
+\]</span></p>
+<p>其中，<span class="math inline">\(W_Q, W_K, W_V \in \mathbb{R}^{d \times d}\)</span> 为权重矩阵，且 <span class="math inline">\(H \in \mathbb{R}^{T \times d}\)</span> 为输出。</p>
+<p>接下来，前馈层应用如下变换：</p>
+<p><span class="math display">\[
+Z = \operatorname{ReLU}(HW_1 + \mathbf{1}\cdot b_1)W_2 + \mathbf{1}\cdot b_2
+\]</span></p>
+<p>其中，</p>
+<p><span class="math display">\[
+W_1, W_2 \in \mathbb{R}^{d \times d} \qquad
+b_1, b_2 \in \mathbb{R}^{1 \times d}
+\]</span></p>
+<p>分别为权重和偏置；<span class="math inline">\(\mathbf{1} \in \mathbb{R}^{T \times 1}\)</span> 是一个全 1 向量；<span class="math inline">\(Z \in \mathbb{R}^{T \times d}\)</span> 为最终输出。</p>
+<section id="a-对输入进行置换-4-pts" class="level3">
+<h3 class="anchored" data-anchor-id="a-对输入进行置换-4-pts">2.a 对输入进行置换 (4 pts)</h3>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 2.a(i) (3 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>假设我们对输入序列 <span class="math inline">\(X\)</span> 进行置换，使 token 的顺序被随机打乱。这可以表示为左乘一个置换矩阵 <span class="math inline">\(P \in \mathbb{R}^{T \times T}\)</span>：</p>
+<p><span class="math display">\[
+X_{\text{perm}} = PX
+\]</span></p>
+<p>证明：对于置换后的输入 <span class="math inline">\(X_{\text{perm}}\)</span>，其输出 <span class="math inline">\(Z_{\text{perm}}\)</span> 满足</p>
+<p><span class="math display">\[
+Z_{\text{perm}} = PZ
+\]</span></p>
+<p>已知对于任意置换矩阵 <span class="math inline">\(P\)</span> 和任意矩阵 <span class="math inline">\(A\)</span>，都有：</p>
+<p><span class="math display">\[
+\operatorname{softmax}(PAP^\top) = P\operatorname{softmax}(A)P^\top
+\]</span></p>
+<p>以及</p>
+<p><span class="math display">\[
+\operatorname{ReLU}(PA) = P\operatorname{ReLU}(A)
+\]</span></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 2.a(i)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>这道题其实就是需要证明，先置换输入，再过 Transformer，等于先过 Transformer，再对输出做同样的置换。也就是 Transformer 的<strong>置换等变性（permutation equivariance）</strong>。</p>
+<p><strong>Self-Attention 部分</strong></p>
+<p>原始输入对应的 query、key 和 value 为</p>
+<p><span class="math display">\[
+Q = XW_Q,\qquad K = XW_K,\qquad V = XW_V
+\]</span></p>
+<p>置换后的输入为 <span class="math inline">\(X_{\text{perm}} = PX\)</span>，因此</p>
+<p><span class="math display">\[
+Q_{\text{perm}} = X_{\text{perm}}W_Q = PXW_Q = PQ
+\]</span></p>
+<p>类似地，</p>
+<p><span class="math display">\[
+\begin{align}
+K_{\text{perm}} = X_{\text{perm}}W_K = PXW_K = PK \\
+V_{\text{perm}} = X_{\text{perm}}W_V = PXW_V = PV
+\end{align}
+\]</span></p>
+<p>因此，置换后的 attention 输出为</p>
+<p><span class="math display">\[
+H_{\text{perm}} = \operatorname{softmax}
+\left( \frac{Q_{\text{perm}}K_{\text{perm}}^\top}{\sqrt d} \right)
+V_{\text{perm}}
+\]</span></p>
+<p>代入 <span class="math inline">\(Q_{\text{perm}} = PQ\)</span>、<span class="math inline">\(K_{\text{perm}} = PK\)</span> 和 <span class="math inline">\(V_{\text{perm}} = PV\)</span>：</p>
+<p><span class="math display">\[
+H_{\text{perm}} = \operatorname{softmax}
+\left( \frac{(PQ)(PK)^\top}{\sqrt d} \right) PV
+\]</span></p>
+<p>由于</p>
+<p><span class="math display">\[
+(PK)^\top=K^\top P^\top
+\]</span></p>
+<p>所以</p>
+<p><span class="math display">\[
+H_{\text{perm}} = \operatorname{softmax}
+\left( P\frac{QK^\top}{\sqrt d}P^\top \right) PV
+\]</span></p>
+<p>利用题目给出的性质</p>
+<p><span class="math display">\[
+\operatorname{softmax}(PAP^\top) = P\operatorname{softmax}(A)P^\top
+\]</span></p>
+<p>得到</p>
+<p><span class="math display">\[
+H_{\text{perm}} = P\operatorname{softmax}
+\left( \frac{QK^\top}{\sqrt d} \right) P^\top PV
+\]</span></p>
+<p>又因为置换矩阵满足</p>
+<p><span class="math display">\[
+P^\top P = I
+\]</span></p>
+<p>因此</p>
+<p><span class="math display">\[
+H_{\text{perm}} = P\operatorname{softmax}
+\left(\frac{QK^\top}{\sqrt d} \right)V
+\]</span></p>
+<p>而原始 attention 输出为</p>
+<p><span class="math display">\[
+H = \operatorname{softmax} \left( \frac{QK^\top}{\sqrt d} \right)V
+\]</span></p>
+<p>所以</p>
+<p><span class="math display">\[
+H_{\text{perm}} = PH
+\]</span></p>
+<p><strong>Feed-Forward Network 部分</strong></p>
+<p>原始 FFN 输出为</p>
+<p><span class="math display">\[
+Z = \operatorname{ReLU}(HW_1 + \mathbf{1}b_1)W_2 + \mathbf{1}b_2
+\]</span></p>
+<p>置换后的输出为</p>
+<p><span class="math display">\[
+Z_{\text{perm}} = \operatorname{ReLU}
+(H_{\text{perm}}W_1 + \mathbf{1}b_1)W_2 + \mathbf{1}b_2
+\]</span></p>
+<p>由于 <span class="math inline">\(H_{\text{perm}} = PH\)</span>，并且置换全 1 向量不会改变它，即</p>
+<p><span class="math display">\[
+P\mathbf{1} = \mathbf{1}
+\]</span></p>
+<p>因此</p>
+<p><span class="math display">\[
+H_{\text{perm}}W_1 + \mathbf{1}b_1 = PHW_1+P\mathbf{1}b_1 = P(HW_1+\mathbf{1}b_1)
+\]</span></p>
+<p>于是</p>
+<p><span class="math display">\[
+Z_{\text{perm}} = \operatorname{ReLU}
+\left(P(HW_1 + \mathbf{1}b_1) \right)W_2 + \mathbf{1}b_2
+\]</span></p>
+<p>利用题目给出的性质</p>
+<p><span class="math display">\[
+\operatorname{ReLU}(PA)=P\operatorname{ReLU}(A)
+\]</span></p>
+<p>可得</p>
+<p><span class="math display">\[
+Z_{\text{perm}} = P\operatorname{ReLU}(HW_1 + \mathbf{1}b_1)W_2 + \mathbf{1}b_2
+\]</span></p>
+<p>又因为 <span class="math inline">\(\mathbf{1} = P\mathbf{1}\)</span>，所以</p>
+<p><span class="math display">\[
+Z_{\text{perm}} =
+P\left[\operatorname{ReLU}(HW_1 + \mathbf{1}b_1)W_2 + \mathbf{1}b_2 \right]
+\]</span></p>
+<p>因此最终有</p>
+<p><span class="math display">\[
+Z_{\text{perm}} = PZ
+\]</span></p>
+<p>这说明，在没有位置编码的情况下，如果输入 token 按某种方式被置换，那么 Transformer 的输出只会按照相同的方式被置换。因此，Transformer 对输入 token 的顺序是<strong>不敏感的</strong>，也就是说它无法区分不同的 token 顺序。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 2.a.(ii) (1 pt)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>思考你在 2.a.(i) 中推导出的结果意味着什么。请解释为什么 Transformer 模型的这一性质在处理文本时可能会造成问题？</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 2.a.(ii)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Transformer 在没有位置编码时具有置换等变性，即输入 token 的顺序发生置换后，输出只会按照相同方式置换。这在处理文本时会造成问题，因为自然语言的语义通常依赖 token 的顺序。对于<strong>词相同但顺序不同，导致含义却不同</strong>的句子，例如 man bites dog 和 dog bites man，模型缺少表示其位置差异的机制，因此难以区分它们不同的语义。</p>
+</div>
+</div>
+</section>
+<section id="b-位置嵌入-2-pts" class="level3">
+<h3 class="anchored" data-anchor-id="b-位置嵌入-2-pts">2.b 位置嵌入 (2 pts)</h3>
+<p>位置嵌入是用于编码序列中每个 token 所处位置的向量。在将输入送入 Transformer 之前，会先把位置嵌入加到输入 token 上。位置嵌入的其中一种方法是：使用位置以及嵌入维度的固定函数来生成位置嵌入。</p>
+<p>例如，如果输入词嵌入为</p>
+<p><span class="math display">\[
+X \in \mathbb{R}^{T \times d}
+\]</span></p>
+<p>则位置嵌入 <span class="math inline">\(\Phi \in \mathbb{R}^{T \times d}\)</span> 可以按如下方式生成：</p>
+<p><span class="math display">\[
+\begin{align}
+\Phi_{(t,2i)} &amp;= \sin\left(t / 10000^{2i/d}\right) \\
+\Phi_{(t,2i+1)} &amp;= \cos\left(t / 10000^{2i/d}\right)
+\end{align}
+\]</span></p>
+<p>其中，<span class="math inline">\(t \in \{0, 1, \ldots, T-1\}\)</span>，<span class="math inline">\(i \in \{0, 1, \ldots, d/2-1\}\)</span>。</p>
+<p>然后，将位置嵌入加到输入词嵌入上：</p>
+<p><span class="math display">\[
+X_{\text{pos}} = X + \Phi
+\]</span></p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 2.b(i) (1 pt)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>你认为位置嵌入能解决你在 2.a 中发现的问题吗？如果能，请解释为什么；如果不能，也请解释原因。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 2.b(i)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>能。位置嵌入会为不同位置的 token 加入不同的位置信息，因此即使输入包含相同的 token，只要它们的顺序不同，加入位置嵌入后的表示也会不同。这样 Transformer 就能够区分 token 的位置和顺序，从而缓解没有位置编码时由置换等变性带来的问题。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 2.b(ii) (1 pt)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>输入序列中两个不同 token 的位置嵌入是否可能完全相同？如果可以，请给出一个例子；如果不可以，请解释为什么。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer 2.b(ii)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>不可以。关键看位置嵌入的前两个维度就够了。</p>
+<p>题目定义：</p>
+<p><span class="math display">\[
+\begin{align}
+\Phi_{(t,2i)} &amp;= \sin\left(t / 10000^{2i/d}\right) \\
+\Phi_{(t,2i+1)} &amp;= \cos\left(t / 10000^{2i/d}\right)
+\end{align}
+\]</span></p>
+<p>当 <span class="math inline">\(i = 0\)</span> 时：</p>
+<p><span class="math display">\[
+\Phi(t,0) = \sin(t), \quad \Phi(t,1) = \cos(t)
+\]</span></p>
+<p>假设两个不同位置 <span class="math inline">\(t_1\neq t_2\)</span> 的位置嵌入完全相同，那么至少前两个维度必须相同：</p>
+<p><span class="math display">\[
+\begin{align}
+\sin(t_1) &amp;= \sin(t_2) \\
+\cos(t_1) &amp;= \cos(t_2)
+\end{align}
+\]</span></p>
+<p>这要求</p>
+<p><span class="math display">\[
+t_1 - t_2 = 2k\pi, \quad k \in \mathbb{Z}
+\]</span></p>
+<p>但是题目中的位置 <span class="math inline">\(t_1, t_2\)</span> 都是整数，所以 <span class="math inline">\(t_1 - t_2\)</span> 是整数。而对于 <span class="math inline">\(k \neq 0\)</span>，<span class="math inline">\(2\pi k\)</span> 不可能是整数。因此只能有 <span class="math inline">\(k = 0\)</span>，从而 <span class="math inline">\(t_1 = t_2\)</span>，这与假设矛盾。</p>
+<p>所以不同位置不可能拥有完全相同的位置嵌入：</p>
+<p><span class="math display">\[
+\Phi(t_1) \neq \Phi(t_2), \quad \forall t_1 \neq t_2
+\]</span></p>
+</div>
+</div>
+</section>
+</section>
+<section id="从零开始编写-transformer-30-pts" class="level2">
+<h2 class="anchored" data-anchor-id="从零开始编写-transformer-30-pts">3. 从零开始编写 Transformer (30 pts)</h2>
+<p>在本题中，你将补全代码，实现一个仅包含解码器（decoder-only）的 GPT-2 风格 Transformer，以及一个简单的训练循环。</p>
+<p>对于 3.a，我们为每个小题都提供了可以直接在你的笔记本电脑上本地运行的单元测试。如果你通过某个小题对应的单元测试，就可以获得该小题的全部分数。</p>
+<p>在完成这部分作业时，下面这些建议可能会有所帮助：</p>
+<ul>
+<li>添加 <code>assert</code> 语句，检查张量形状是否与你预期的一致；</li>
+<li>可以考虑使用 <code>jaxtyping</code> 包，通过类型标注来标记张量的形状；</li>
+<li>可以考虑使用 <code>einops</code> 包来操作张量（其中 <code>einops.rearrange</code> 尤其有用）。</li>
+</ul>
+<p>这些做法不仅能帮助你减少代码中的 bug，也能显著提升代码的可读性。</p>
+<section id="a-实现一个-transformer-20-pts" class="level3">
+<h3 class="anchored" data-anchor-id="a-实现一个-transformer-20-pts">3.a 实现一个 Transformer (20 pts)</h3>
+<p>在 3.a 中，我们将在 <code>model.py</code> 文件中实现一个 Transformer。该文件包含多个需要你实现的类。最终，你将得到一个完整的 Transformer 类，<code>forward</code> 和 <code>generate</code> 方法都可以正常工作。在 3.b 中，我们将开始训练你实现的 Transformer。</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3.a(i) 熟悉代码 (0 pt)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>请你熟悉 <code>model.py</code> 文件中的各个类。我们将要求你按照 <code>GPT2MLP</code>、<code>GPT2CasualAttention</code>、<code>GPT2Block</code> 以及最后的 <code>GPT2Model</code> 这一顺序来实现它们。之所以按此顺序进行，是因为它们之间存在依赖关系：<code>GPT2Model</code> 依赖于 <code>GPT2Block</code>，而 <code>GPT2Block</code> 又依赖于 <code>GPT2CasualAttention</code> 和 <code>GPT2MLP</code>。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3.a(ii) 实现 GPT2MLP (1 pt)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>实现 <code>GPT2MLP</code>。检查你是否通过对应的测试。</p>
+</div>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>GPT2MLP.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-filename="GPT2MLP.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> GPT2MLP(nn.Module):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Creates a feedforward neural network (MLP) for the GPT-2 model."""</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, config: GPT2Config):</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.fc1 <span class="op">=</span> dnn.Linear(config.d_model, <span class="dv">4</span> <span class="op">*</span> config.d_model)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.fc2 <span class="op">=</span> dnn.Linear(<span class="dv">4</span> <span class="op">*</span> config.d_model, config.d_model)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.gelu <span class="op">=</span> dnn.GELU()</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x: Tensor) <span class="op">-&gt;</span> Tensor:</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> <span class="va">self</span>.fc1(x)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> <span class="va">self</span>.gelu(x)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> <span class="va">self</span>.fc2(x)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> x</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3.a(iii) 实现 GPT2CasualAttention (6 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>实现 <code>GPT2CasualAttention</code>。检查你是否通过对应的测试。</p>
+</div>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>GPT2CasualAttention.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-filename="GPT2CasualAttention.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> GPT2CasualAttention(nn.Module):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Creates a self-attention layer for the GPT-2 model."""</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, config: GPT2Config):</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.attn <span class="op">=</span> dnn.MultiheadAttention(</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>            config.d_model,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>            config.n_heads,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>            fast<span class="op">=</span>config.fast,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x: Tensor) <span class="op">-&gt;</span> Tensor:</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        attn_output, _ <span class="op">=</span> <span class="va">self</span>.attn(x, x, x, is_causal<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> attn_output</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3.a(iv) 实现 GPT2CasualAttention (2 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>实现 <code>GPT2Block</code>。检查你是否通过对应的测试。</p>
+</div>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>GPT2Block.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="GPT2Block.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> GPT2Block(nn.Module):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Creates a single block of the GPT-2 model, consisting of self-attention</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">    and feedforward layers.</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, config: GPT2Config):</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.norm1 <span class="op">=</span> dnn.LayerNorm(config.d_model)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.attn <span class="op">=</span> GPT2CasualAttention(config)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.norm2 <span class="op">=</span> dnn.LayerNorm(config.d_model)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.mlp <span class="op">=</span> GPT2MLP(config)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x: Tensor) <span class="op">-&gt;</span> Tensor:</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> x <span class="op">+</span> <span class="va">self</span>.attn(<span class="va">self</span>.norm1(x))</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> x <span class="op">+</span> <span class="va">self</span>.mlp(<span class="va">self</span>.norm2(x))</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> x</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3.a(v) 实现 GPT2Model.forward (6 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>实现 <code>GPT2Model.forward</code>。检查你是否通过对应的测试。</p>
+</div>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>GPT2Model.forward.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-filename="GPT2Model.forward.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> GPT2Model(nn.Module):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Creates the GPT-2 model for language modeling."""</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, config: GPT2Config):</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.config <span class="op">=</span> config</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.tok_embed <span class="op">=</span> dnn.Embedding(config.vocab_size, config.d_model)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.pos_embed <span class="op">=</span> dnn.Embedding(config.context_length, config.d_model)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.backbone <span class="op">=</span> nn.ModuleList(</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>            [GPT2Block(config) <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(config.n_layers)]</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.final_norm <span class="op">=</span> dnn.LayerNorm(config.d_model)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.lm_head <span class="op">=</span> dnn.Linear(config.d_model, config.vocab_size, bias<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.reset_parameters()</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> config.weight_tying:</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.lm_head.weight <span class="op">=</span> <span class="va">self</span>.tok_embed.weight</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>            <span class="cf">assert</span> <span class="va">self</span>.lm_head.weight <span class="kw">is</span> <span class="va">self</span>.tok_embed.weight</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x: Tensor) <span class="op">-&gt;</span> Tensor:</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> x.size(<span class="dv">1</span>) <span class="op">&gt;</span> <span class="va">self</span>.config.context_length:</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">AssertionError</span>(</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>                <span class="ss">f'Input sequence length </span><span class="sc">{</span>x<span class="sc">.</span>size(<span class="dv">1</span>)<span class="sc">}</span><span class="ss"> exceeds context length '</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>                <span class="ss">f'</span><span class="sc">{</span><span class="va">self</span><span class="sc">.</span>config<span class="sc">.</span>context_length<span class="sc">}</span><span class="ss">.'</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>        T <span class="op">=</span> x.size(<span class="dv">1</span>)</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>        pos <span class="op">=</span> torch.arange(T, device<span class="op">=</span>x.device)</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> <span class="va">self</span>.tok_embed(x) <span class="op">+</span> <span class="va">self</span>.pos_embed(pos)</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> block <span class="kw">in</span> <span class="va">self</span>.backbone:</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>            x <span class="op">=</span> block(x)</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> <span class="va">self</span>.final_norm(x)</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>        logits <span class="op">=</span> <span class="va">self</span>.lm_head(x)</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> logits</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3.a(vi) 实现 GPT2Model.generate (5 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>实现 <code>GPT2Model.generate</code>。检查你是否通过对应的测试。注意：该函数中应实现<strong>贪心解码（greedy decoding）</strong>。</p>
+</div>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>GPT2Model.generate.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="GPT2Model.generate.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="at">@torch.inference_mode</span>()</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> generate(</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    x: Tensor,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    max_new_token: <span class="bu">int</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    greedy: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> Tensor:</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Generate new tokens given a prompt `x`.</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">    Args:</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co">        x (Tensor): Prompt token IDs with shape `(batch_size, sequence_length)`.</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co">        max_new_token (int): Number of tokens to generate.</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co">        greedy (bool, default: False): Whether to select the most likely token</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co">            instead of sampling from the predicted distribution.</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns:</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co">        Tensor: The prompt followed by the generated token IDs.</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(max_new_token):</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        logits <span class="op">=</span> <span class="va">self</span>(x)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>        logits <span class="op">=</span> logits[:, <span class="op">-</span><span class="dv">1</span>, :]</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> greedy:</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>            next_token <span class="op">=</span> logits.argmax(dim<span class="op">=-</span><span class="dv">1</span>, keepdim<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>            probs <span class="op">=</span> dF.softmax(logits, dim<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>            next_token <span class="op">=</span> probs.multinomial(num_samples<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> torch.concat([x, next_token], dim<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="b-训练一个-transformer-10-pts" class="level3">
+<h3 class="anchored" data-anchor-id="b-训练一个-transformer-10-pts">3.b 训练一个 Transformer (10 pts)</h3>
+<p>完成 3.a 部分后，你现在已经拥有一个可以正常工作的 Transformer 模型。</p>
+<p>如果查看 <code>GPT2Model</code> 源代码，你会看到，当我们在创建 <code>GPT2Model</code> 类时，我们会调用 <code>reset_parameters</code> 方法，使用随机权重初始化模型。初始化方法参照了 GPT-2 论文中描述的初始化方法。</p>
+<p>在本题这一部分中，你将实现一个训练循环，并开始在本地训练一个小型模型。</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3.b(i) 熟悉代码 (0 pt)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>请查看 <code>train.py</code> 文件，熟悉训练循环。我们将运行这段代码来训练模型。</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3.b(ii) 实现 GPT2Model.generate (7 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>首先，实现 <code>GPT2Model.loss</code>。这个函数会把一批 token 映射为一个标量损失值。我们会在 <code>train.py</code> 中使用该函数计算一个 batch 上的 loss。检查你是否通过对应的测试。</p>
+</div>
+</div>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>GPT2Model.loss.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="GPT2Model.loss.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> loss(<span class="va">self</span>, input_ids: Tensor, targets: Tensor) <span class="op">-&gt;</span> Tensor:</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Compute the cross-entropy loss for language modeling."""</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    logits <span class="op">=</span> <span class="va">self</span>(input_ids)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    logits <span class="op">=</span> logits.reshape(<span class="op">-</span><span class="dv">1</span>, logits.size(<span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    loss <span class="op">=</span> dF.cross_entropy_loss(logits, targets.reshape(<span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> loss</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Question 3.b(iii) 运行 Training Loop (3 pts)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>运行：</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> src.train.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>这会使用你的 <code>GPT2Model.loss</code>，在 100 个 batch 的数据上训练模型。注意，训练使用 <code>wandb</code> 记录训练过程中的 loss 和梯度范数，你可能需要首先登录你的 <code>wandb</code> 账户。如果一切实现正确，你应该能看到一条逐渐下降的 loss 曲线。</p>
+</div>
+</div>
+</section>
+<section id="c-加快模型学习过程-9-pts-optional" class="level3">
+<h3 class="anchored" data-anchor-id="c-加快模型学习过程-9-pts-optional">3.c 加快模型学习过程 (9 pts | Optional)</h3>
+<p>在这个可选的加分题中，你的目标是加快模型的学习过程。</p>
+<p>我们会把梯度更新步数固定为 100 步，不过你可以修改 <code>train.py</code> 或 <code>model.py</code> 中的其他任何内容，以加快训练。如果在 100 步训练结束后，你修改后的 loss 低于你在 3.b(iii) 中报告的基线，我们就认为这个修改取得了成功。</p>
+<p>每一种能够带来加速效果的不同修改都会获得 <strong>3 分</strong>。因此，如果想拿满分，你需要对训练文件做出 3 种不同类型的修改，并且每种修改都需要带来加速效果。这些修改应当能够逐步叠加。</p>
+<p>例如：</p>
+<ul>
+<li>你可以先修改学习率，使 loss 降得更低；</li>
+<li>然后保留这个更好的学习率，再加入第二项修改（例如改变优化器或模型架构），使 loss 进一步降低。</li>
+</ul>
+<p>注意：把学习率分别改成三个不同的值，仍然只算作<strong>一种思路</strong>。我们希望看到的是三种不同类型的思路。</p>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

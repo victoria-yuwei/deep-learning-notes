@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="jshn9515">
+<meta name="dcterms.date" content="2026-12-10">
+
+<title>changelog</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="CHANGELOG_files/libs/clipboard/clipboard.min.js"></script>
+<script src="CHANGELOG_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="CHANGELOG_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="CHANGELOG_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="CHANGELOG_files/libs/quarto-html/popper.min.js"></script>
+<script src="CHANGELOG_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="CHANGELOG_files/libs/quarto-html/anchor.min.js"></script>
+<link href="CHANGELOG_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="CHANGELOG_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="CHANGELOG_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="CHANGELOG_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="CHANGELOG_files/libs/bootstrap/bootstrap-7a1ba01e1618e08d8f307002997fc2d6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>jshn9515 </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026-12-10</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="changelog" class="level1">
+<h1>Changelog</h1>
+<section id="september-2026-release" class="level2">
+<h2 class="anchored" data-anchor-id="september-2026-release">September 2026 Release</h2>
+<p>This release narrows the project around deep-learning fundamentals and large-language-model systems, expands the Chinese LLM training engineering curriculum into a complete ten-part chapter, and adds new material on chapter exercises, as well as Stanford CS224N. It also extends <code>dnnlpy</code> with GPT-2 and <code>gensim</code>-compatible utilities, simplifies the package surface, and introduces a secure Netlify preview workflow for pull requests.</p>
+<section id="new-notebooks" class="level3">
+<h3 class="anchored" data-anchor-id="new-notebooks">New Notebooks</h3>
+<section id="chapter-12-llm-training-engineering" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-12-llm-training-engineering">Chapter 12: LLM Training Engineering</h4>
+<ul>
+<li>12.2 FLOPs, Memory, and Arithmetic Intensity: Why Compute Alone Is Not Enough</li>
+<li>12.3 Profiling: How to Find Where Code Is Slow</li>
+<li>12.4 Mixed Precision: FP32, FP16, BF16, and Loss Scaling</li>
+<li>12.5 Gradient Accumulation: Simulating Large Batches When Memory Is Limited</li>
+<li>12.6 Activation Checkpointing: Trading Recomputation for Memory</li>
+<li>12.7 Modern Attention APIs and Hugging Face Kernels</li>
+<li>12.8 Introduction to Triton: When to Write Your Own Kernel</li>
+<li>12.9 Introduction to Distributed Training: Intuition for DDP, ZeRO, and FSDP</li>
+<li>12.10 Large-Model Checkpointing: Recovering Model, Optimizer, and Distributed State</li>
+</ul>
+</section>
+<section id="exercises" class="level4">
+<h4 class="anchored" data-anchor-id="exercises">Exercises</h4>
+<ul>
+<li>1.6 Chapter 1 Exercises: Introduction to Deep Learning</li>
+<li>2.8 Chapter 2 Exercises: PyTorch Fundamentals and the Training Workflow</li>
+<li>3.9 Chapter 3 Exercises: Multi-Layer Perceptrons</li>
+<li>4.10 Chapter 4 Exercises: Optimization Algorithms</li>
+<li>5.7 Chapter 5 Exercises: Convolutional Neural Networks</li>
+<li>6.9 Chapter 6 Exercises: Regularization and Normalization</li>
+<li>9.12 Chapter 9 Exercises: Attention and Transformers</li>
+<li>11.8 Chapter 11 Exercises: Implementing GPT-2 from Scratch</li>
+<li>12.11 Chapter 12 Exercises: LLM Training Engineering</li>
+</ul>
+</section>
+</section>
+<section id="stanford-cs224n" class="level3">
+<h3 class="anchored" data-anchor-id="stanford-cs224n">Stanford CS224N</h3>
+<ul>
+<li>Added a dedicated CS224N course section and website navigation.</li>
+<li>Added the Assignment 3 write-up, handout, training configuration, training script, and supporting figures.</li>
+<li>Added a GPT-2 implementation with small, medium, large, and XL configurations.</li>
+<li>Added pretrained Hugging Face weight conversion, text generation, language-modeling loss, and TinyStories training support.</li>
+<li>Added minimal <code>gensim</code>-compatible downloading, <code>KeyedVectors</code>, similarity, and Word2Vec-format loading utilities for the course exercises.</li>
+<li>Added reference snapshots and tests for the GPT-2 and word-vector implementations.</li>
+</ul>
+</section>
+<section id="dnnlpy-package-updates" class="level3">
+<h3 class="anchored" data-anchor-id="dnnlpy-package-updates"><code>dnnlpy</code> Package Updates</h3>
+<ul>
+<li>Added the CS224N GPT-2 model, configuration, pretrained-weight conversion, generation, and training utilities.</li>
+<li>Added lightweight <code>gensim</code>-compatible downloader, keyed-vector, similarity, and Word2Vec-format APIs.</li>
+<li>Refined multi-head attention, scaled dot-product attention, and Transformer implementations and documentation.</li>
+<li>Improved GPT-2 pretrained loading to support all standard model sizes.</li>
+<li>Optimized normalization statistics with <code>torch.var_mean</code>.</li>
+<li>Removed Local Response Normalization and its public exports.</li>
+<li>Removed the device-memory helpers in favor of PyTorch accelerator APIs.</li>
+<li>Removed the ViT, VAE, and DDPM model implementations to match the project’s revised scope.</li>
+<li>Refactored neural-network tests around reusable lowercase dimension fixtures and broader parameterization.</li>
+<li>Expanded tests for attention, FlashAttention, Transformers, GPT-2, keyed vectors, and Word2Vec-format loading.</li>
+<li>Updated package support for PyTorch 2.14 and Transformers 5.18 and standardized the uv PyTorch backend on CPU.</li>
+</ul>
+</section>
+<section id="book-and-documentation-updates" class="level3">
+<h3 class="anchored" data-anchor-id="book-and-documentation-updates">Book and Documentation Updates</h3>
+<ul>
+<li>Adopted DNEP 2, narrowing the book to deep-learning fundamentals and large-language-model topics.</li>
+<li>Removed the Vision Transformer, autoencoder and VAE, and diffusion-model chapters from the current book structure.</li>
+<li>Renumbered Regularization and Normalization from Chapter 7 to Chapter 6.</li>
+<li>Renumbered Implementing GPT-2 from Scratch from Chapter 18 to Chapter 11.</li>
+<li>Renumbered LLM Training Engineering from Chapter 19 to Chapter 12 and expanded it to ten instructional sections plus exercises.</li>
+<li>Updated the English and Chinese navigation, part structure, chapter listings, metadata, references, figures, and <code>README.md</code> files for the revised organization.</li>
+<li>Rewrote the introduction to regularization and normalization and refined optimization, attention, and LLM engineering explanations.</li>
+<li>Added Colab links to the new exercise chapters and restored missing chapters in the Typst configuration.</li>
+<li>Added repository guidelines and a dedicated workflow for synchronizing Chinese Quarto documentation to English.</li>
+<li>Added DNEP proposal and improvement-request templates and refreshed the pull-request and issue templates.</li>
+</ul>
+</section>
+<section id="build-and-development-updates" class="level3">
+<h3 class="anchored" data-anchor-id="build-and-development-updates">Build and Development Updates</h3>
+<ul>
+<li>Updated the project dependencies for PyTorch 2.14, TorchVision 0.29, Transformers 5.18, TorchCodec 0.17, Triton 3.8 on Linux, xFormers 0.0.35, and related libraries.</li>
+<li>Added TorchCodec and removed unused notebook, Seaborn, Weights &amp; Biases, Rich Click, and Windows-specific Triton dependencies.</li>
+<li>Simplified the Docker environment and updated Typst page-break and table styling.</li>
+<li>Improved device detection, profiler trace naming, SVG backgrounds, figure rendering, and high-performance-kernel compatibility checks.</li>
+</ul>
+</section>
+<section id="ci-updates" class="level3">
+<h3 class="anchored" data-anchor-id="ci-updates">CI Updates</h3>
+<ul>
+<li>Added Netlify deployment previews for pull requests with GitHub deployment registration, status reporting, and sticky preview comments.</li>
+<li>Added a fixed metadata artifact that securely connects unprivileged Quarto renders to the privileged deployment workflow.</li>
+<li>Added validation for run IDs, head SHAs, repository identity, pull-request state, and preview metadata before deployment.</li>
+<li>Added automated tests for the Netlify preview metadata and routing logic.</li>
+<li>Improved concurrency handling so newer preview deployments supersede stale runs.</li>
+<li>Enabled cancellation of superseded CI runs and simplified Quarto caching and browser setup.</li>
+<li>Updated Ruff pre-commit hooks and refreshed workflow permissions and artifact handling.</li>
+</ul>
+</section>
+<section id="merged-pull-requests" class="level3">
+<h3 class="anchored" data-anchor-id="merged-pull-requests">Merged Pull Requests</h3>
+<ul>
+<li>[zh] MNT: Add simulated hidden state in shape demonstration example by <span class="citation" data-cites="wqpwqp1222">(<a href="#ref-wqpwqp1222" role="doc-biblioref"><strong>wqpwqp1222?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/16">#16</a></li>
+<li>DEP: Update dependency regex to &gt;=2026.8.31,&lt;2026.9.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/18">#18</a></li>
+<li>DEP: Update dependency regex to &gt;=2026.9.3,&lt;2026.10.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/21">#21</a></li>
+<li>DEP: Update dependencies torch and torchvision to 2.14.0/0.29.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/25">#25</a></li>
+<li>[DNEP 1] Update torch-backend to CPU and remove unused CUDA configurations by <span class="citation" data-cites="jshn9515">(<a href="#ref-jshn9515" role="doc-biblioref"><strong>jshn9515?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/26">#26</a></li>
+<li>DEP: Update dependency gdown to &gt;=6.2.0,&lt;6.3.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/27">#27</a></li>
+<li>DEP: Update dependency wandb to &gt;=0.30.0,&lt;0.31.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/28">#28</a></li>
+<li>DEP: Update dependency accelerate to &gt;=1.15.0,&lt;1.16.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/29">#29</a></li>
+<li>DEP: Update dependency transformers to &gt;=5.17.0,&lt;5.18.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/30">#30</a></li>
+<li>FEA: Add ch12.3-profiling and corresponding figures by <span class="citation" data-cites="jshn9515">(<a href="#ref-jshn9515" role="doc-biblioref"><strong>jshn9515?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/31">#31</a></li>
+<li>MNT: Move <code>eval</code> mode to cell level and add xFormers dependency by <span class="citation" data-cites="jshn9515">(<a href="#ref-jshn9515" role="doc-biblioref"><strong>jshn9515?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/32">#32</a></li>
+<li>FEA: Add ch12.8-triton and corresponding figures by <span class="citation" data-cites="jshn9515">(<a href="#ref-jshn9515" role="doc-biblioref"><strong>jshn9515?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/33">#33</a></li>
+<li>FEA: Add ch12.6-activation-checkpointing and corresponding figures by <span class="citation" data-cites="jshn9515">(<a href="#ref-jshn9515" role="doc-biblioref"><strong>jshn9515?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/34">#34</a></li>
+<li>FEA: Enhance Netlify deployment workflow with GitHub deployment status by <span class="citation" data-cites="jshn9515">(<a href="#ref-jshn9515" role="doc-biblioref"><strong>jshn9515?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/35">#35</a></li>
+<li>DEP: Update dependency kernels to &gt;=0.17.0,&lt;0.18.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/37">#37</a></li>
+<li>[pre-commit.ci] pre-commit autoupdate by <span class="citation" data-cites="pre-commit-ci">(<a href="#ref-pre-commit-ci" role="doc-biblioref"><strong>pre-commit-ci?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/38">#38</a></li>
+<li>FEA: Add ch12.9-distributed-training and corresponding figures by <span class="citation" data-cites="jshn9515">(<a href="#ref-jshn9515" role="doc-biblioref"><strong>jshn9515?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/39">#39</a></li>
+<li>DEP: Update dependency gdown to &gt;=6.3.0,&lt;6.4.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/40">#40</a></li>
+<li>FEA: Add ch12.2-roofline and corresponding figures by <span class="citation" data-cites="jshn9515">(<a href="#ref-jshn9515" role="doc-biblioref"><strong>jshn9515?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/41">#41</a></li>
+<li>DEP: Update dependency gdown to &gt;=6.4.0,&lt;6.5.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/43">#43</a></li>
+<li>FEA: Add ch12.10-large-model-checkpoint and corresponding figures by <span class="citation" data-cites="jshn9515">(<a href="#ref-jshn9515" role="doc-biblioref"><strong>jshn9515?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/44">#44</a></li>
+<li>[DNEP 2] Narrow the Project Scope to Deep Learning Fundamentals and LLMs by <span class="citation" data-cites="jshn9515">(<a href="#ref-jshn9515" role="doc-biblioref"><strong>jshn9515?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/46">#46</a></li>
+<li>FEA: Add ch19.1-from-vllm-to-sglang and corresponding figures by <span class="citation" data-cites="jshn9515">(<a href="#ref-jshn9515" role="doc-biblioref"><strong>jshn9515?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/47">#47</a></li>
+<li>[zh] FEA: Add exercises for chapters 1-4 by <span class="citation" data-cites="xcherry9988-code">(<a href="#ref-xcherry9988-code" role="doc-biblioref"><strong>xcherry9988-code?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/48">#48</a></li>
+<li>[pre-commit.ci] pre-commit autoupdate by <span class="citation" data-cites="pre-commit-ci">(<a href="#ref-pre-commit-ci" role="doc-biblioref"><strong>pre-commit-ci?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/50">#50</a></li>
+<li>[zh] FEA: Add exercises for chapters 5-6 by <span class="citation" data-cites="Unicornlyy">(<a href="#ref-Unicornlyy" role="doc-biblioref"><strong>Unicornlyy?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/52">#52</a></li>
+<li>[zh] FEA: Add exercises for chapters 9 by <span class="citation" data-cites="xcherry9988-code">(<a href="#ref-xcherry9988-code" role="doc-biblioref"><strong>xcherry9988-code?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/53">#53</a></li>
+<li>[zh] FEA: Add exercises for chapters 11-12 by <span class="citation" data-cites="Unicornlyy">(<a href="#ref-Unicornlyy" role="doc-biblioref"><strong>Unicornlyy?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/58">#58</a></li>
+<li>[pre-commit.ci] pre-commit autoupdate by <span class="citation" data-cites="pre-commit-ci">(<a href="#ref-pre-commit-ci" role="doc-biblioref"><strong>pre-commit-ci?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/59">#59</a></li>
+<li>DEP: Update dependency torchcodec to &gt;=0.17.0,&lt;0.18.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/61">#61</a></li>
+<li>DEP: Update dependency transformers to &gt;=5.18.0,&lt;5.19.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/62">#62</a></li>
+</ul>
+</section>
+<section id="new-contributors" class="level3">
+<h3 class="anchored" data-anchor-id="new-contributors">New Contributors</h3>
+<ul>
+<li><span class="citation" data-cites="pre-commit-ci">(<a href="#ref-pre-commit-ci" role="doc-biblioref"><strong>pre-commit-ci?</strong></a>, bot)</span> made their first contribution in <a href="https://github.com/jshn9515/deep-learning-notes/pull/38">#38</a></li>
+<li><span class="citation" data-cites="xcherry9988-code">(<a href="#ref-xcherry9988-code" role="doc-biblioref"><strong>xcherry9988-code?</strong></a>)</span> made their first contribution in <a href="https://github.com/jshn9515/deep-learning-notes/pull/48">#48</a></li>
+<li><span class="citation" data-cites="Unicornlyy">(<a href="#ref-Unicornlyy" role="doc-biblioref"><strong>Unicornlyy?</strong></a>)</span> made their first contribution in <a href="https://github.com/jshn9515/deep-learning-notes/pull/52">#52</a></li>
+</ul>
+<blockquote class="blockquote">
+<p>[!NOTE] This project continues to be maintained in both <strong>Chinese</strong> and <strong>English</strong> through a Quarto-based structure, as an open and continuously growing collection of deep learning study notes.</p>
+</blockquote>
+<p><strong>Full Changelog</strong>: <a href="https://github.com/jshn9515/deep-learning-notes/compare/v2026.08.24...v2026.10.02">https://github.com/jshn9515/deep-learning-notes/compare/v2026.08.24…v2026.10.02</a></p>
+</section>
+</section>
+<section id="august-2026-release" class="level2">
+<h2 class="anchored" data-anchor-id="august-2026-release">August 2026 Release</h2>
+<p>This release expands the bilingual deep-learning curriculum with new and refined material on loss functions, neural-network trainability, convolutional networks, VAEs, diffusion models, attention, MLPs, memory engineering, and LLM training engineering. It also adds a complete Stanford CS336 Assignment 1 implementation, substantially improves dnnlpy, and modernizes the project’s build, rendering, and release infrastructure.</p>
+<section id="new-notebooks-1" class="level3">
+<h3 class="anchored" data-anchor-id="new-notebooks-1">New Notebooks</h3>
+<section id="chapter-1-introduction-to-deep-learning" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-1-introduction-to-deep-learning">Chapter 1: Introduction to Deep Learning</h4>
+<ul>
+<li>1.2 Loss Function: How Does a Model Know How Wrong It Is?</li>
+<li>1.3 Forward Propagation, Backpropagation, and Computation Graph [rewrite]</li>
+<li>1.5 Why Neural Networks Can Be Trained: Optimization Intuition in High-Dimensional Spaces</li>
+</ul>
+</section>
+<section id="chapter-5-convolutional-neural-networks" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-5-convolutional-neural-networks">Chapter 5: Convolutional Neural Networks</h4>
+<ul>
+<li>5.1 From MLP to CNN: Why Images Need Convolution</li>
+<li>5.2 Convolution: Kernels, Padding, Stride, and Channels</li>
+<li>5.3 Implementing Conv2d from Scratch: From Sliding Windows to PyTorch Modules</li>
+<li>5.4 Pooling and Downsampling: Max, Average, and Adaptive Pooling</li>
+<li>5.5 Building a Simple CNN: From Feature Extraction to Image Classification</li>
+<li>5.6 LeNet: An Early Template for Convolution, Pooling, and Fully Connected Layers</li>
+</ul>
+</section>
+<section id="chapter-14-diffusion-models-from-denoising-to-generation" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-14-diffusion-models-from-denoising-to-generation">Chapter 14: Diffusion Models: From Denoising to Generation</h4>
+<ul>
+<li>14.1 DDPM: From Denoising to Generation [rewrite]</li>
+</ul>
+</section>
+<section id="chapter-19-llm-training-engineering" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-19-llm-training-engineering">Chapter 19: LLM Training Engineering</h4>
+<ul>
+<li>19.1 Where Does LLM Training Memory Go? Model States, Activations, and Runtime Overhead</li>
+</ul>
+</section>
+</section>
+<section id="stanford-cs336-assignment-1" class="level3">
+<h3 class="anchored" data-anchor-id="stanford-cs336-assignment-1">Stanford CS336 Assignment 1</h3>
+<ul>
+<li>Added a complete Transformer language-model implementation for Assignment 1.</li>
+<li>Added linear layers, embeddings, RMSNorm, SwiGLU, Rotary Position Embeddings, multi-head self-attention, Transformer blocks, and a Transformer language model.</li>
+<li>Added data loading, cross-entropy, gradient clipping, AdamW, checkpoint serialization, and learning-rate scheduling utilities.</li>
+<li>Added a compatible BPE tokenizer with byte-level processing, special-token support, encoding, decoding, and training.</li>
+<li>Added an optimized incremental BPE training implementation.</li>
+<li>Expanded the assignment write-up with profiling results, implementation analysis, and Mermaid diagrams.</li>
+<li>Added comprehensive reference fixtures, snapshots, and tests derived from the assignment interface.</li>
+</ul>
+</section>
+<section id="dnnlpy-package-updates-1" class="level3">
+<h3 class="anchored" data-anchor-id="dnnlpy-package-updates-1"><code>dnnlpy</code> Package Updates</h3>
+<ul>
+<li>Added one-, two-, and three-dimensional max pooling and average pooling modules.</li>
+<li>Added adaptive max pooling and adaptive average pooling APIs.</li>
+<li>Added matching functional pooling implementations and expanded public exports.</li>
+<li>Added device-memory inspection and cleanup utilities.</li>
+<li>Added reusable byte-conversion utilities.</li>
+<li>Added CS336 Assignment 1 model and utility modules.</li>
+<li>Improved traditional tokenizer training with persistent model state.</li>
+<li>Improved tokenizer compatibility across supported Python and dependency versions.</li>
+<li>Aligned BPE tokenization behavior more closely with Hugging Face tokenizers.</li>
+<li>Refined tokenizer vocabulary, merge, batch-encoding, and special-token handling.</li>
+<li>Improved <code>Trainer</code> metric collection, evaluation history, logging, and state tracking.</li>
+<li>Modernized model, optimizer, activation, folding, convolution, and gradient-clipping APIs.</li>
+<li>Renamed the linear-layer parameter attributes to <code>weight</code> and <code>bias</code> and aligned the MLP tests with the public API.</li>
+<li>Expanded tests for pooling, tokenizers, models, optimizers, training utilities, and public exports.</li>
+<li>Adjusted the TinyStories tokenizer performance test for more reliable execution across environments.</li>
+<li>Updated project metadata and dependencies for PyTorch 2.13 and Transformers 5.15.</li>
+<li>Marked <code>dnnlpy</code> as stable and finalized its version as 2026.08.24.</li>
+</ul>
+</section>
+<section id="book-and-documentation-updates-1" class="level3">
+<h3 class="anchored" data-anchor-id="book-and-documentation-updates-1">Book and Documentation Updates</h3>
+<ul>
+<li>Renumbered the Attention and Transformer material from Chapter 8 to Chapter 9.</li>
+<li>Removed the incomplete GAN and vision-language-model chapters from the current book structure.</li>
+<li>Revised foundational PyTorch, MLP, optimization, efficient-attention, Vision Transformer, VAE, diffusion, regularization, and GPT-2 material.</li>
+<li>Refreshed bilingual diagrams and standardized Mermaid source and SVG naming.</li>
+<li>Updated installation instructions, repository links, contribution guidance, citation metadata, and project roadmaps.</li>
+<li>Added an AI-assisted-writing disclosure, book-author and website metadata, and cover-design attribution.</li>
+<li>Improved the CS336 notebook references and generated notebook artifacts.</li>
+<li>Added a new book cover and refreshed Typst styling for code, quotations, and bilingual PDF output.</li>
+<li>Added dedicated Typst reference-section handling and corrected part-title sizing and table-header alignment in the PDF output.</li>
+<li>Added the missing English chapters and aligned them with the Chinese version.</li>
+</ul>
+</section>
+<section id="build-and-development-updates-1" class="level3">
+<h3 class="anchored" data-anchor-id="build-and-development-updates-1">Build and Development Updates</h3>
+<ul>
+<li>Added a Dockerfile and development-container configuration.</li>
+<li>Added pre-commit configuration and refreshed Ruff and Python tooling.</li>
+<li>Added Markdown linting configuration and expanded Ruff formatting coverage for Markdown, Quarto, and notebook files.</li>
+<li>Updated Quarto profiles for HTML, notebook, and bilingual Typst rendering.</li>
+<li>Bumped the minimum Quarto version to 1.10.</li>
+<li>Added Posit Connect Cloud publishing configuration.</li>
+<li>Simplified cache, checkpoint, attachment, image-attribute, table-of-contents, and PDF-renaming utilities.</li>
+<li>Removed committed Quarto freeze artifacts and consolidated cache cleanup.</li>
+<li>Updated dataset-download and Mermaid-cleanup tooling.</li>
+<li>Finalized the project and <code>dnnlpy</code> versions as 2026.08.24 and marked the release metadata as stable.</li>
+</ul>
+</section>
+<section id="ci-updates-1" class="level3">
+<h3 class="anchored" data-anchor-id="ci-updates-1">CI Updates</h3>
+<ul>
+<li>Consolidated website, notebook, PDF, and pull-request rendering workflows.</li>
+<li>Added manually dispatched website and bilingual PDF rendering workflows.</li>
+<li>Added Docker image release automation.</li>
+<li>Improved platform-aware execution, caching, artifact packaging, and release handling.</li>
+<li>Standardized workflow concurrency behavior and restored published-release triggers for package and Docker publishing.</li>
+<li>Restricted PyPI, TestPyPI, and notebook-sync side effects to the canonical <code>jshn9515/deep-learning-notes</code> repository.</li>
+<li>Made matrix virtual-environment creation independent of the root project’s Python requirement.</li>
+<li>Updated GitHub Actions dependencies, including newer Python, uv, checkout, and cache actions.</li>
+<li>Simplified dnnlpy testing and packaging automation.</li>
+</ul>
+</section>
+<section id="merged-pull-requests-1" class="level3">
+<h3 class="anchored" data-anchor-id="merged-pull-requests-1">Merged Pull Requests</h3>
+<ul>
+<li>DEP: Update dependency transformers to &gt;=5.14.1,&lt;5.15.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/2">#2</a></li>
+<li>DEP: Update dependency transformers to &gt;=5.15.0,&lt;5.16.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/6">#6</a></li>
+<li>DEP: Update astral-sh/setup-uv action to v10 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/7">#7</a></li>
+<li>DEP: Update dependency tiktoken to &gt;=0.14.0,&lt;0.15.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/9">#9</a></li>
+<li>[zh] FIX: Correct InstanceNorm example input usage by <span class="citation" data-cites="wqpwqp1222">(<a href="#ref-wqpwqp1222" role="doc-biblioref"><strong>wqpwqp1222?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/11">#11</a></li>
+<li>MNT: Simplify GroupNorm statistics example by <span class="citation" data-cites="wqpwqp1222">(<a href="#ref-wqpwqp1222" role="doc-biblioref"><strong>wqpwqp1222?</strong></a>)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/12">#12</a></li>
+<li>DEP: Update dependency diffusers to &gt;=0.40.0,&lt;0.41.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/jshn9515/deep-learning-notes/pull/13">#13</a></li>
+<li>DOC: Improve the wording and clarity of the tutorial content by <span class="citation" data-cites="tiansiyuan">(<a href="#ref-tiansiyuan" role="doc-biblioref"><strong>tiansiyuan?</strong></a>)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/65">#65</a></li>
+<li>[zh] FIX: Correct conv2d output size example variable name by <span class="citation" data-cites="wqpwqp1222">(<a href="#ref-wqpwqp1222" role="doc-biblioref"><strong>wqpwqp1222?</strong></a>)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/69">#69</a></li>
+<li>[zh] DOC: Clarify Conv2d padding and fix math formatting by <span class="citation" data-cites="wqpwqp1222">(<a href="#ref-wqpwqp1222" role="doc-biblioref"><strong>wqpwqp1222?</strong></a>)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/70">#70</a></li>
+</ul>
+</section>
+<section id="new-contributors-1" class="level3">
+<h3 class="anchored" data-anchor-id="new-contributors-1">New Contributors</h3>
+<ul>
+<li><span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> made their first contribution in <a href="https://github.com/jshn9515/deep-learning-notes/pull/2">#2</a></li>
+<li><span class="citation" data-cites="wqpwqp1222">(<a href="#ref-wqpwqp1222" role="doc-biblioref"><strong>wqpwqp1222?</strong></a>)</span> made their first contribution in <a href="https://github.com/jshn9515/deep-learning-notes/pull/11">#11</a></li>
+<li><span class="citation" data-cites="tiansiyuan">(<a href="#ref-tiansiyuan" role="doc-biblioref"><strong>tiansiyuan?</strong></a>)</span> made their first contribution in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/65">#65</a></li>
+</ul>
+<blockquote class="blockquote">
+<p>[!NOTE] This project continues to be maintained in both <strong>Chinese</strong> and <strong>English</strong> through a Quarto-based structure, as an open and continuously growing collection of deep learning study notes.</p>
+</blockquote>
+<p><strong>Full Changelog</strong>: <a href="https://github.com/jshn9515/deep-learning-notes/compare/v2026.07.21...v2026.08.24">https://github.com/jshn9515/deep-learning-notes/compare/v2026.07.21…v2026.08.24</a></p>
+</section>
+</section>
+<section id="july-2026-release" class="level2">
+<h2 class="anchored" data-anchor-id="july-2026-release">July 2026 Release</h2>
+<p>This release introduces new chapters on regularization and normalization, GPT-2 implementation, and Stanford CS336 language-modeling fundamentals. It also renames the accompanying library from <code>dnnl</code> to <code>dnnlpy</code> and substantially expands its neural-network, tokenizer, training, and model APIs.</p>
+<section id="new-notebooks-2" class="level3">
+<h3 class="anchored" data-anchor-id="new-notebooks-2">New Notebooks</h3>
+<section id="chapter-7-regularization-and-normalization" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-7-regularization-and-normalization">Chapter 7: Regularization and Normalization</h4>
+<ul>
+<li>7.1 Why Deep Networks Need Regularization and Normalization</li>
+<li>7.2 Dropout: Reducing Overfitting Through Random Deactivation</li>
+<li>7.3 BatchNorm: Stabilizing Training with Batch Statistics</li>
+<li>7.4 LayerNorm: Normalizing Features Within Each Sample</li>
+<li>7.5 InstanceNorm: Normalizing Each Channel Within a Sample</li>
+<li>7.6 GroupNorm: Normalizing Features Within Channel Groups</li>
+<li>7.7 RMSNorm: Feature-Scale Normalization Without Mean Centering</li>
+<li>7.8 A Unified View of Normalization Methods</li>
+</ul>
+</section>
+<section id="chapter-18-implementing-gpt-2-from-scratch" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-18-implementing-gpt-2-from-scratch">Chapter 18: Implementing GPT-2 from Scratch</h4>
+<ul>
+<li>18.1 Next-Token Prediction: What Language Models Learn to Predict</li>
+<li>18.2 MiniGPT: From Causal GPT Blocks to a Language Model</li>
+<li>18.3 Tokenizers: Character Tokenization, BPE, and Vocabularies</li>
+<li>18.4 Embeddings, Language-Modeling Heads, and Weight Tying</li>
+<li>18.5 Training MiniGPT on TinyStories</li>
+<li>18.6 From Training to Generation: Temperature, Top-k, and Top-p Sampling</li>
+<li>18.7 GPT-2: From MiniGPT to a Pretrained Language Model</li>
+</ul>
+</section>
+<section id="stanford-cs336-language-modeling-from-scratch" class="level4">
+<h4 class="anchored" data-anchor-id="stanford-cs336-language-modeling-from-scratch">Stanford CS336: Language Modeling from Scratch</h4>
+<ul>
+<li>Added a dedicated CS336 course section.</li>
+<li>Added the Assignment 1 write-up covering the implementation of a small language model from scratch.</li>
+<li>Added BPE tokenizer training scripts for TinyStories and OpenWebText.</li>
+<li>Included the original assignment handout and supporting configuration.</li>
+</ul>
+</section>
+</section>
+<section id="dnnlpy-package-updates-2" class="level3">
+<h3 class="anchored" data-anchor-id="dnnlpy-package-updates-2"><code>dnnlpy</code> Package Updates</h3>
+<ul>
+<li>Renamed the Python package from <code>dnnl</code> to <code>dnnlpy</code> for PyPI distribution.</li>
+<li>Added a complete tokenizer subsystem with character, word, and BPE tokenizers.</li>
+<li>Added byte-level and whitespace pre-tokenizers, normalizers, decoders, post-processors, batch encoding, and BPE training utilities.</li>
+<li>Improved BPE training behavior, including preservation of special-token IDs and more robust vocabulary, merge, and special-token handling.</li>
+<li>Added the MiniGPT model with causal attention, positional embeddings, weight tying, residual projection scaling, and token-sampling utilities.</li>
+<li>Added generation utilities supporting temperature, top-k, and top-p sampling.</li>
+<li>Expanded neural-network modules with convolution, bilinear, embedding, flattening, folding, dropout, normalization, activation, and loss layers.</li>
+<li>Added functional implementations for convolution, normalization, regularization, representation, folding, activation, attention, affine transformations, and loss operations.</li>
+<li>Added GLU and SwiGLU activations and improved numerical stability for sigmoid, softplus, and related functions.</li>
+<li>Expanded normalization support with BatchNorm, InstanceNorm, LayerNorm, GroupNorm, RMSNorm, and Local Response Normalization.</li>
+<li>Expanded Transformer and attention components, including positional-embedding utilities, basic attention, fast projection paths, and improved module representations.</li>
+<li>Added gradient-clipping utilities.</li>
+<li>Added <code>LinearLR</code>, <code>ConstantLR</code>, and <code>CosineAnnealingLR</code> learning-rate schedulers.</li>
+<li>Added a reusable <code>Trainer</code> with checkpointing, resumption, gradient clipping, logging, maximum-step limits, and maximum-time limits.</li>
+<li>Updated ViT, DDPM, VAE, Seq2Seq, MLP, and Transformer models to use reusable <code>dnnlpy</code> components.</li>
+<li>Expanded test coverage across models, tokenizers, neural-network modules, optimizers, schedulers, gradient clipping, and training utilities.</li>
+<li>Added opt-in slow-test support for dataset-backed tokenizer tests.</li>
+<li>Updated package metadata and dependencies for Python 3.12, 3.13, and 3.14.</li>
+</ul>
+</section>
+<section id="documentation-updates" class="level3">
+<h3 class="anchored" data-anchor-id="documentation-updates">Documentation Updates</h3>
+<ul>
+<li>Revised existing English and Chinese chapters covering PyTorch fundamentals, MLPs, optimization, attention, efficient attention, Vision Transformers, generative models, and vision-language models.</li>
+<li>Added and refreshed Mermaid architecture diagrams across multiple chapters.</li>
+<li>Added project architecture documentation describing the website, notebook, and PDF build pipelines.</li>
+<li>Improved notebook conversion, attachment cleanup, image handling, and PDF formatting.</li>
+<li>Added dedicated Quarto profiles for HTML, Jupyter Notebook, and Typst PDF output.</li>
+</ul>
+</section>
+<section id="ci-updates-2" class="level3">
+<h3 class="anchored" data-anchor-id="ci-updates-2">CI Updates</h3>
+<ul>
+<li>Replaced the original <code>dnnl</code> workflow with a dedicated <code>dnnlpy</code> test and build pipeline.</li>
+<li>Added automated PyPI and TestPyPI release workflows.</li>
+<li>Added testing across Python 3.12, 3.13, and 3.14 before package publication.</li>
+<li>Added Ruff formatting checks to package release workflows.</li>
+<li>Added bilingual Typst PDF rendering with release artifact uploads.</li>
+<li>Added artifact attestations for packaged notebooks and rendered PDFs.</li>
+<li>Updated notebook packaging to use the Quarto Jupyter profile.</li>
+<li>Added automatic synchronization of packaged English and Chinese notebooks with the <code>dnnl-notebooks</code> repository.</li>
+<li>Improved release artifact handling for notebook archives and PDFs.</li>
+<li>Updated GitHub Actions dependencies and reorganized publishing and pull-request rendering workflows.</li>
+</ul>
+</section>
+<section id="merged-pull-requests-2" class="level3">
+<h3 class="anchored" data-anchor-id="merged-pull-requests-2">Merged Pull Requests</h3>
+<ul>
+<li>DEP: Update dependency matplotlib to &gt;=3.11.0,&lt;3.12.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/27">#27</a></li>
+<li>DEP: Update dependency accelerate to &gt;=1.14.0,&lt;1.15.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/26">#26</a></li>
+<li>DEP: Update dependency transformers to &gt;=5.12.0,&lt;5.13.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/28">#28</a></li>
+<li>DEP: Update dependency pytest to &gt;=9.1.0,&lt;9.2.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/29">#29</a></li>
+<li>CI: Update actions/checkout action to v7 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/31">#31</a></li>
+<li>DEP: Update dependency scipy to &gt;=1.18.0,&lt;1.19.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/32">#32</a></li>
+<li>DEP: Update dependency numpy to &gt;=2.5.0,&lt;2.6.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/33">#33</a></li>
+<li>CI: Update actions/cache action to v6 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/34">#34</a></li>
+<li>DEP: Update dependency pillow to &gt;=12.3.0,&lt;12.4.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/35">#35</a></li>
+<li>DEP: Update dependency transformers to &gt;=5.13.0,&lt;5.14.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/38">#38</a></li>
+<li>DEP: Update dependency opencv-contrib-python to v5 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/36">#36</a></li>
+<li>DEP: Update dependency diffusers to &gt;=0.39.0,&lt;0.40.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/37">#37</a></li>
+<li>DEP: Update dependency regex to &gt;=2026.7.10,&lt;2026.8.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/42">#42</a></li>
+</ul>
+<blockquote class="blockquote">
+<p>[!NOTE] This project continues to be maintained in both <strong>Chinese</strong> and <strong>English</strong> through a Quarto-based structure, as an open and continuously growing collection of deep learning study notes.</p>
+</blockquote>
+<p><strong>Full Changelog</strong>: <a href="https://github.com/datawhalechina/deep-learning-notes/compare/v2026.06.11...v2026.07.21">https://github.com/datawhalechina/deep-learning-notes/compare/v2026.06.11…v2026.07.21</a></p>
+</section>
+</section>
+<section id="june-2026-release" class="level2">
+<h2 class="anchored" data-anchor-id="june-2026-release">June 2026 Release</h2>
+<p>This release significantly expands the project with new chapters on optimization algorithms, Vision Transformers (ViT), and additional PyTorch fundamentals. The accompanying <code>dnnl</code> library has also been extended with new neural network components and model implementations.</p>
+<section id="new-notebooks-3" class="level3">
+<h3 class="anchored" data-anchor-id="new-notebooks-3">New Notebooks</h3>
+<section id="chapter-3-multi-layer-perceptron-from-single-layer-to-deep-nonlinear-modeling" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-3-multi-layer-perceptron-from-single-layer-to-deep-nonlinear-modeling">Chapter 3: Multi-Layer Perceptron: From Single Layer to Deep Nonlinear Modeling</h4>
+<ul>
+<li>3.1 From Linear Classifiers to MLPs: Why We Need Hidden Layers</li>
+<li>3.2 Activation Functions: Adding Nonlinearity to Neural Networks</li>
+<li>3.3 Softmax and Cross Entropy: From Logits to Classification Loss</li>
+<li>3.4 Forward and Backward Propagation of Linear Layers</li>
+<li>3.5 Building a Complete MLP with NumPy</li>
+<li>3.6 Train MLP on MNIST with NumPy</li>
+<li>3.7 Backward Propagation Check: Using Numerical Gradients to Verify Handwritten Backward</li>
+<li>3.8 Reimplementing MLP with PyTorch nn.Module</li>
+</ul>
+</section>
+<section id="chapter-4-optimization-algorithms-how-neural-networks-update-parameters" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-4-optimization-algorithms-how-neural-networks-update-parameters">Chapter 4: Optimization Algorithms: How Neural Networks Update Parameters</h4>
+<ul>
+<li>4.1 From Gradient Descent to SGD</li>
+<li>4.2 Momentum and Nesterov Momentum</li>
+<li>4.3 Adagrad: Adapting the Learning Rate for Each Parameter</li>
+<li>4.4 RMSprop and Adadelta: Fixing Adagrad’s Learning-rate Decay</li>
+<li>4.5 Adam: Combining Momentum and Adaptive Scaling</li>
+<li>4.6 AdamW: Decoupling Weight Decay from Adam</li>
+<li>4.7 Muon: Orthogonalizing Matrix Updates</li>
+<li>4.8 Optimizer Map: When to Use Which Optimization Algorithm</li>
+<li>4.9 Learning Rate Schedulers: How the Learning Rate Changes During Training</li>
+</ul>
+</section>
+<section id="chapter-11-vision-transformer-from-image-classification-to-visual-sequence-modeling" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-11-vision-transformer-from-image-classification-to-visual-sequence-modeling">Chapter 11: Vision Transformer: From Image Classification to Visual Sequence Modeling</h4>
+<ul>
+<li>11.1 From CNN to Vision Transformer: Treating Images as Sequences</li>
+<li>11.2 Patch Embedding: Cutting Images into Tokens</li>
+<li>11.3 Class Token and Positional Embedding: Letting a Sequence Represent the Whole Image</li>
+<li>11.4 ViT Encoder: Letting Patch Tokens Exchange Information</li>
+<li>11.5 ViT Backbone: Pretraining and Fine-tuning</li>
+</ul>
+</section>
+</section>
+<section id="dnnl-package-updates" class="level3">
+<h3 class="anchored" data-anchor-id="dnnl-package-updates"><code>dnnl</code> Package Updates</h3>
+<ul>
+<li>Added NumPy-based implementations of common neural network building blocks, including linear layers, activation functions, loss functions, normalization layers, and optimizers.</li>
+<li>Added a complete NumPy MLP implementation with forward propagation, backpropagation, gradient checking, and MNIST training examples.</li>
+<li>Added Vision Transformer (ViT) components, including patch embedding, class tokens, positional embeddings, Transformer encoders, and classification heads.</li>
+<li>Expanded Transformer-related modules and improved interoperability between educational examples and reusable library code.</li>
+<li>Added optimizer implementations including SGD, momentum, Nesterov momentum, Adagrad, RMSprop, Adam, AdamW, and Muon.</li>
+<li>Added learning rate scheduler and optimizer-related utilities.</li>
+<li>Improved package organization and documentation across neural network, optimization, and vision-related modules.</li>
+<li>Expanded test coverage and examples for newly introduced models and optimization algorithms.</li>
+<li>Updated package metadata, dependencies, CI workflows, and development tooling.</li>
+</ul>
+</section>
+<section id="ci-updates-3" class="level3">
+<h3 class="anchored" data-anchor-id="ci-updates-3">CI Updates</h3>
+<ul>
+<li>Migrated GitHub Actions workflows to use GitHub Artifact Attestations for build provenance and artifact verification.</li>
+<li>Replaced Quarto <code>_freeze</code> caching with GitHub Actions cache to reduce repository size and improve CI performance.</li>
+<li>Improved workflow reliability and build reproducibility across documentation and package pipelines.</li>
+</ul>
+</section>
+<section id="merged-pull-requests-3" class="level3">
+<h3 class="anchored" data-anchor-id="merged-pull-requests-3">Merged Pull Requests</h3>
+<ul>
+<li>DEP: Bump numpy from 2.4.5 to 2.4.6 by <span class="citation" data-cites="dependabot">(<a href="#ref-dependabot" role="doc-biblioref"><strong>dependabot?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/5">#5</a></li>
+<li>DEP: Update transformers requirement from ~=5.8.0 to ~=5.9.0 by <span class="citation" data-cites="dependabot">(<a href="#ref-dependabot" role="doc-biblioref"><strong>dependabot?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/8">#8</a></li>
+<li>FIX: Fix view operations for q, k, v in multi-head attention by <span class="citation" data-cites="kbyy123">(<a href="#ref-kbyy123" role="doc-biblioref"><strong>kbyy123?</strong></a>)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/11">#11</a></li>
+<li>FIX: Fix some typos in decoder explanation by <span class="citation" data-cites="kbyy123">(<a href="#ref-kbyy123" role="doc-biblioref"><strong>kbyy123?</strong></a>)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/12">#12</a></li>
+<li>[en] DOC: Fix formula rendering issues in ch1.3 based on CN version by <span class="citation" data-cites="wqpwqp1222">(<a href="#ref-wqpwqp1222" role="doc-biblioref"><strong>wqpwqp1222?</strong></a>)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/13">#13</a></li>
+<li>DEP: Update dependency gdown to &gt;=6.1.0,&lt;6.2.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/16">#16</a></li>
+<li>DEP: Update dependency scikit-learn to &gt;=1.9.0,&lt;1.10.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/17">#17</a></li>
+<li>FIX: Remove extra ‘not’ in zero_grad example code for both zh and en versions by <span class="citation" data-cites="wqpwqp1222">(<a href="#ref-wqpwqp1222" role="doc-biblioref"><strong>wqpwqp1222?</strong></a>)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/18">#18</a></li>
+<li>DEP: Update dependency transformers to &gt;=5.10.1,&lt;5.11.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/19">#19</a></li>
+<li>DEP: Update dependency datasets to v5 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/20">#20</a></li>
+<li>DEP: Update dependency diffusers to &gt;=0.38.0,&lt;0.39.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/24">#24</a></li>
+<li>DEP: Update dependency transformers to &gt;=5.11.0,&lt;5.12.0 by <span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/25">#25</a></li>
+</ul>
+</section>
+<section id="new-contributors-2" class="level3">
+<h3 class="anchored" data-anchor-id="new-contributors-2">New Contributors</h3>
+<ul>
+<li><span class="citation" data-cites="kbyy123">(<a href="#ref-kbyy123" role="doc-biblioref"><strong>kbyy123?</strong></a>)</span> made their first contribution in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/11">#11</a></li>
+<li><span class="citation" data-cites="wqpwqp1222">(<a href="#ref-wqpwqp1222" role="doc-biblioref"><strong>wqpwqp1222?</strong></a>)</span> made their first contribution in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/13">#13</a></li>
+<li><span class="citation" data-cites="renovate">(<a href="#ref-renovate" role="doc-biblioref"><strong>renovate?</strong></a>, bot)</span> made their first contribution in <a href="https://github.com/datawhalechina/deep-learning-notes/pull/16">#16</a></li>
+</ul>
+<blockquote class="blockquote">
+<p>[!NOTE] This project continues to be maintained in both <strong>Chinese</strong> and <strong>English</strong> through a Quarto-based structure, as an open and continuously growing collection of deep learning study notes.</p>
+</blockquote>
+<p><strong>Full Changelog</strong>: <a href="https://github.com/datawhalechina/deep-learning-notes/compare/v2026.05.09...v2026.06.11">https://github.com/datawhalechina/deep-learning-notes/compare/v2026.05.09…v2026.06.11</a></p>
+</section>
+<section id="may-2026-release" class="level3">
+<h3 class="anchored" data-anchor-id="may-2026-release">May 2026 Release</h3>
+<p>This release completes the Attention and Transformers chapter, adds English versions for all Chinese content, improves notebook packaging and formatting, and introduces a rewritten <code>dnnl</code> package with tests and CI support.</p>
+</section>
+<section id="new-notebooks-4" class="level3">
+<h3 class="anchored" data-anchor-id="new-notebooks-4">New Notebooks</h3>
+<section id="chapter-1-introduction-to-deep-learning-1" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-1-introduction-to-deep-learning-1">Chapter 1: Introduction to Deep Learning</h4>
+<ul>
+<li>1.1 Neural Networks: A Learnable Function</li>
+</ul>
+</section>
+<section id="chapter-8-attention-and-transformers-from-fixed-length-encoding-to-dynamic-context-modeling" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-8-attention-and-transformers-from-fixed-length-encoding-to-dynamic-context-modeling">Chapter 8: Attention and Transformers: From Fixed-Length Encoding to Dynamic Context Modeling</h4>
+<ul>
+<li>8.1 Bahdanau Attention: From Information Compression to Dynamic Retrieval</li>
+<li>8.2 Cross-Attention: One Sequence Querying Another Sequence</li>
+<li>8.3 Self-Attention: Internal Information Interaction within a Sequence</li>
+<li>8.4 Multi-Head Attention: From Single Perspective to Multiple Perspectives</li>
+<li>8.5 Positional Encoding: Adding Positional Information to Attention</li>
+<li>8.6 Transformer Encoder: Stacking Self-Attention Layers</li>
+<li>8.7 Transformer Decoder: Masked Self-Attention and Cross-Attention</li>
+<li>8.8 Encoder-Decoder Transformer: Connecting Encoder and Decoder</li>
+<li>8.9 KV Cache: Why We Don’t Recompute the Past During Inference</li>
+<li>8.10 Three Different Transformer Architectures: Understanding, Generation, and Input-Output Conversion</li>
+<li>8.11 Hugging Face Transformers API: From Structure to Calls</li>
+</ul>
+</section>
+</section>
+<section id="repository-and-publishing-updates" class="level3">
+<h3 class="anchored" data-anchor-id="repository-and-publishing-updates">Repository and Publishing Updates</h3>
+<ul>
+<li>Added English versions for all Chinese content.</li>
+<li>Packaged notebooks now include images.</li>
+<li>Refined page navigation, code output wrapping, Open Graph descriptions, blockquote emphasis, and plaintext code block styling.</li>
+<li>Regular version bump.</li>
+</ul>
+</section>
+<section id="dnnl-package-updates-1" class="level3">
+<h3 class="anchored" data-anchor-id="dnnl-package-updates-1"><code>dnnl</code> Package Updates</h3>
+<ul>
+<li>Completely rewrote <code>dnnl</code> around a PyTorch-like API, with module classes under <code>dnnl.nn</code> and stateless helpers under <code>dnnl.nn.functional</code>.</li>
+<li>Removed the old chapter-based package layout, including <code>dnnl.ch8</code>, <code>dnnl.ch10</code>, <code>dnnl.ch13</code>, and <code>dnnl.ch14</code>.</li>
+<li>Reorganized <code>dnnl</code> into reusable neural-network components instead of chapter-specific modules.</li>
+<li>Added attention, FlashAttention, positional encoding, Transformer, AE/VAE, diffusion, and UNet-related code.</li>
+<li>Improved attention and Transformer APIs to better align with PyTorch behavior.</li>
+<li>Updated projection bias handling, causal masks, attention weights, and functional interfaces.</li>
+<li>Added unit tests for attention, FlashAttention, AE/VAE, diffusion, Transformer, and PyTorch compatibility checks.</li>
+<li>Added a dedicated GitHub Actions workflow for testing and building <code>dnnl</code>.</li>
+<li>Updated the <code>dnnl</code> version, package metadata, dependencies, package-specific Ruff configuration.</li>
+</ul>
+<blockquote class="blockquote">
+<p>[!NOTE] This project continues to be maintained in both <strong>Chinese</strong> and <strong>English</strong> through a Quarto-based structure, as an open and continuously growing collection of deep learning study notes.</p>
+</blockquote>
+<p><strong>Full Changelog</strong>: <a href="https://github.com/datawhalechina/deep-learning-notes/compare/v2026.04.21...v2026.05.09">https://github.com/datawhalechina/deep-learning-notes/compare/v2026.04.21…v2026.05.09</a></p>
+</section>
+</section>
+<section id="april-2026-release" class="level2">
+<h2 class="anchored" data-anchor-id="april-2026-release">April 2026 Release</h2>
+<p>This first release introduces the initial public version of these notes, covering topics from deep learning fundamentals to modern architectures and generative models.</p>
+<section id="new-notebooks-5" class="level3">
+<h3 class="anchored" data-anchor-id="new-notebooks-5">New Notebooks</h3>
+<section id="chapter-1-introduction-to-deep-learning-2" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-1-introduction-to-deep-learning-2">Chapter 1: Introduction to Deep Learning</h4>
+<ul>
+<li>1.3 Forward Propagation, Backpropagation, and Computation Graphs</li>
+</ul>
+</section>
+<section id="chapter-2-getting-started-with-pytorch" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-2-getting-started-with-pytorch">Chapter 2: Getting Started with PyTorch</h4>
+<ul>
+<li>2.1 Automatic Differentiation in PyTorch</li>
+<li>2.2 Gradient Recording and Control in PyTorch</li>
+</ul>
+</section>
+<section id="chapter-10-flashattention-efficient-implementation-of-attention-mechanism" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-10-flashattention-efficient-implementation-of-attention-mechanism">Chapter 10: FlashAttention: Efficient Implementation of Attention Mechanism</h4>
+<ul>
+<li>10.1 Why Attention is IO-Bound</li>
+<li>10.2 10.2 Flash Attention v1: Eliminating the IO Bottleneck in Attention Mechanisms</li>
+</ul>
+</section>
+<section id="chapter-12-gan-generative-adversarial-networks" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-12-gan-generative-adversarial-networks">Chapter 12: GAN: Generative Adversarial Networks</h4>
+<ul>
+<li>12.1 GANs: The Basics of Generative Adversarial Networks</li>
+</ul>
+</section>
+<section id="chapter-13-vae-variational-autoencoders" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-13-vae-variational-autoencoders">Chapter 13: VAE: Variational Autoencoders</h4>
+<ul>
+<li>13.1 Autoencoder: Starting with Compression and Reconstruction</li>
+<li>13.2 VAE: Probabilistic Modeling and the Reparameterization Trick</li>
+<li>13.3 ELBO: Where Does the VAE’s Objective Function Come From?</li>
+<li>13.4 VAE Training Phenomena and Latent Space Intuition</li>
+<li>13.5 VAE: Advantages, Limitations, and Future Developments</li>
+</ul>
+</section>
+<section id="chapter-14-diffusion-models-from-denoising-to-generation-1" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-14-diffusion-models-from-denoising-to-generation-1">Chapter 14: Diffusion Models: From Denoising to Generation</h4>
+<ul>
+<li>14.1 DDPM: From Denoising to Generation</li>
+<li>14.2 The Forward Process of DDPM: From Image to Noise</li>
+<li>14.3 DDPM’s Reverse Denoising Process and Training Objective</li>
+<li>14.4 DDPM Network Architecture and Sampling Process</li>
+<li>14.5 DDPM from a Variational Perspective: Where Does the ELBO Come From?</li>
+</ul>
+</section>
+<section id="chapter-15-clip-multimodal-models-integrating-vision-and-language" class="level4">
+<h4 class="anchored" data-anchor-id="chapter-15-clip-multimodal-models-integrating-vision-and-language">Chapter 15: CLIP: Multimodal Models Integrating Vision and Language</h4>
+<ul>
+<li>15.1 CLIP: Connecting Images and Language with Contrastive Learning</li>
+</ul>
+</section>
+</section>
+<section id="repository-and-publishing-updates-1" class="level3">
+<h3 class="anchored" data-anchor-id="repository-and-publishing-updates-1">Repository and Publishing Updates</h3>
+<ul>
+<li>Added GitHub Actions workflows for packaging and publishing Quarto notebooks.</li>
+<li>Updated Giscus configuration.</li>
+<li>Added a <code>_freeze</code> folder for caching.</li>
+</ul>
+</section>
+<section id="dnnl-package-updates-2" class="level3">
+<h3 class="anchored" data-anchor-id="dnnl-package-updates-2"><code>dnnl</code> Package Updates</h3>
+<ul>
+<li>Added notes and setup-related updates around the <code>dnnl</code> package.</li>
+<li>Added chapter-based implementations in <code>dnnl</code> to support examples and code used across individual chapters.</li>
+<li>Added a dedicated GitHub Actions workflow for <code>dnnl</code> packaging.</li>
+</ul>
+<blockquote class="blockquote">
+<p>[!NOTE] This project continues to be maintained in both <strong>Chinese</strong> and <strong>English</strong> through a Quarto-based structure, as an open and continuously growing collection of deep learning study notes.</p>
+</blockquote>
+<p><strong>Full Changelog</strong>: <a href="https://github.com/datawhalechina/deep-learning-notes/commits/v2026.04.21">https://github.com/datawhalechina/deep-learning-notes/commits/v2026.04.21</a></p>
+</section>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

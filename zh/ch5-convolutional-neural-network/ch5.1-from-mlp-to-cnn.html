@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="jshn9515">
+<meta name="dcterms.date" content="2026-06-30">
+
+<title>5.1 从 MLP 到 CNN：为什么图像需要卷积</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="ch5.1-from-mlp-to-cnn_files/libs/clipboard/clipboard.min.js"></script>
+<script src="ch5.1-from-mlp-to-cnn_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="ch5.1-from-mlp-to-cnn_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="ch5.1-from-mlp-to-cnn_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="ch5.1-from-mlp-to-cnn_files/libs/quarto-html/popper.min.js"></script>
+<script src="ch5.1-from-mlp-to-cnn_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="ch5.1-from-mlp-to-cnn_files/libs/quarto-html/anchor.min.js"></script>
+<link href="ch5.1-from-mlp-to-cnn_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="ch5.1-from-mlp-to-cnn_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="ch5.1-from-mlp-to-cnn_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="ch5.1-from-mlp-to-cnn_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="ch5.1-from-mlp-to-cnn_files/libs/bootstrap/bootstrap-7a1ba01e1618e08d8f307002997fc2d6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">5.1 从 MLP 到 CNN：为什么图像需要卷积</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>jshn9515 </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026-06-30</p>
+    </div>
+  </div>
+  
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">2026-06-30</p>
+    </div>
+  </div>
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="https://colab.research.google.com/github/jshn9515/dnnl-notebooks/blob/main/zh/ch5-convolutional-neural-network/ch5.1-from-mlp-to-cnn.ipynb" data-fig-align="left"><img src="https://colab.research.google.com/assets/colab-badge.svg" class="img-fluid"></a></p>
+<p>在前面的多层感知机中，我们已经学会了如何把一个输入向量送入神经网络，并通过线性层和激活函数逐层提取表示。对于表格数据或已经整理好的特征向量，这种做法非常自然：每个样本都可以写成一个固定长度的向量，网络只需要学习不同输入特征之间的组合关系。</p>
+<p>图像似乎也可以用同样的方法处理。一张灰度图像本质上是一组像素值，只要把二维像素矩阵展平成一个长向量，就可以直接送入 MLP。事实上，在 MNIST 这样的小型数据集上，一个普通 MLP 也确实能够完成手写数字分类。</p>
+<p>但问题是，<strong>图像并不只是一个很长的向量。</strong></p>
+<p>图像中的像素排列具有明确的空间含义。相邻像素通常属于同一个局部结构，一条边缘可能出现在图像中的任何位置，而更复杂的纹理和物体又是由这些局部模式逐层组合出来的。如果直接把图像展平，MLP 虽然仍然能看到所有像素值，却没有显式利用这些结构。</p>
+<p><strong>卷积神经网络（Convolutional Neural Network, CNN）</strong>的出发点，就是把图像的空间结构直接写进网络的连接方式中。它不是简单地给 MLP 换一个名字，而是重新思考：处理图像时，一个神经元究竟应该看哪些输入？相同的局部模式出现在不同位置时，是否真的需要重新学习一套参数？</p>
+<p>这一节我们先不急着推导卷积的完整公式，而是从 MLP 的局限出发，理解 CNN 为什么会采用局部连接和权重共享，以及这些设计为什么特别适合图像。</p>
+<div id="cc642ec6" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> dnnlpy</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch.nn <span class="im">as</span> nn</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch.nn.functional <span class="im">as</span> F</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>dnnlpy.set_matplotlib_format(<span class="st">'highdpi'</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'PyTorch version:'</span>, torch.__version__)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>PyTorch version: 2.14.1</code></pre>
+</div>
+</div>
+<section id="图像不只是一个向量" class="level2">
+<h2 class="anchored" data-anchor-id="图像不只是一个向量">5.1.1 图像不只是一个向量</h2>
+<p>假设我们有一张 <span class="math inline">\(28 \times 28\)</span> 的灰度图像。由于每个位置只有一个像素值，它可以写成：</p>
+<p><span class="math display">\[
+X \in \mathbb{R}^{28\times 28}
+\]</span></p>
+<p>如果想把它交给 MLP，通常需要先把二维图像展平成长度为 784 的向量：</p>
+<p><span class="math display">\[
+\operatorname{flatten}(X) \in \mathbb{R}^{784}
+\]</span></p>
+<p>从数据类型上看，这并没有问题。二维矩阵中的所有像素值仍然保留在展平后的向量里，没有任何数值被删除。但是，数据的表示方式发生了一个重要变化：原本明确的二维邻接关系不再直接体现在张量形状中。</p>
+<p>例如，在原图像中，位置 <span class="math inline">\((i,j)\)</span> 附近的像素是 <span class="math inline">\((i-1,j)\)</span>、<span class="math inline">\((i+1,j)\)</span>、<span class="math inline">\((i,j-1)\)</span> 和 <span class="math inline">\((i,j+1)\)</span>。这些位置在空间上彼此接近，通常也具有较强相关性。图像展平以后，它们只变成向量中的若干索引。MLP 并不知道哪些索引原本彼此相邻，也不知道一组像素可能共同构成边缘、角点或纹理。</p>
+<p>我们可以用一个简单图案观察展平前后的区别。</p>
+<div id="9c5e9408" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>image <span class="op">=</span> torch.zeros(<span class="dv">8</span>, <span class="dv">8</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>image[<span class="dv">1</span>:<span class="dv">7</span>, <span class="dv">3</span>:<span class="dv">5</span>] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>flattened <span class="op">=</span> image.view(<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>flattened <span class="op">=</span> flattened.repeat(image.numel(), <span class="dv">1</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> plt.figure(<span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">3</span>))</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>ax1 <span class="op">=</span> fig.add_subplot(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>ax1.imshow(image, cmap<span class="op">=</span><span class="st">'gray'</span>, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>ax1.set_xticks([])</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>ax1.set_yticks([])</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>ax1.set_title(<span class="vs">r'Image: </span><span class="dv">$</span><span class="vs">8 </span><span class="ch">\t</span><span class="vs">imes 8</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>ax2 <span class="op">=</span> fig.add_subplot(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>ax2.imshow(flattened, cmap<span class="op">=</span><span class="st">'gray'</span>, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>ax2.set_aspect(<span class="st">'equal'</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>ax2.set_yticks([])</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>ax2.set_xlabel(<span class="st">'Feature Index'</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>ax2.set_title(<span class="st">'Flattened: 64'</span>)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ch5.1-from-mlp-to-cnn_files/figure-html/cell-3-output-1.png" width="465" height="283" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>左边的图像中，我们很容易看出中间存在一条竖直结构。右边虽然保留了完全相同的数值，但这种结构已经不再直观。对于 MLP 来说，它需要从训练数据中自己学出哪些输入索引应该组合在一起，而网络结构本身没有提供任何关于二维空间的提示。这就是图像和普通向量之间最重要的区别之一：图像不仅包含像素值，还包含像素之间的空间关系。</p>
+<p>展平图像带来的另一个现实问题，是全连接层的参数数量会随着输入分辨率迅速增长。</p>
+<p>对于一个输入维度为 <span class="math inline">\(d_{\text{in}}\)</span>、输出维度为 <span class="math inline">\(d_{\text{out}}\)</span> 的线性层，其权重矩阵形状为：</p>
+<p><span class="math display">\[
+W\in\mathbb{R}^{d_{\text{out}}\times d_{\text{in}}}
+\]</span></p>
+<p>忽略 bias 后，参数数量就是：</p>
+<p><span class="math display">\[
+d_{\text{in}} \times d_{\text{out}}
+\]</span></p>
+<p>对于 <span class="math inline">\(28 \times 28\)</span> 的灰度图像，如果第一层包含 512 个隐藏单元，那么参数数量为：</p>
+<p><span class="math display">\[
+28 \times 28 \times 512 = 401,408
+\]</span></p>
+<p>这个规模还可以接受。但如果输入换成一张 <span class="math inline">\(3 \times 224 \times 224\)</span> 的彩色图像，展平后的输入维度变成：</p>
+<p><span class="math display">\[
+3 \times 224 \times 224 = 150,528
+\]</span></p>
+<p>同样连接到 512 个隐藏单元时，仅第一层的权重参数就达到：</p>
+<p><span class="math display">\[
+150,528 \times 512 = 77,070,336
+\]</span></p>
+<p>我们可以直接用 PyTorch 验证这个数量。</p>
+<div id="ac3c618b" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>mlp1 <span class="op">=</span> nn.Linear(<span class="dv">28</span> <span class="op">*</span> <span class="dv">28</span>, <span class="dv">512</span>, bias<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>mlp2 <span class="op">=</span> nn.Linear(<span class="dv">3</span> <span class="op">*</span> <span class="dv">224</span> <span class="op">*</span> <span class="dv">224</span>, <span class="dv">512</span>, bias<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>params1 <span class="op">=</span> dnnlpy.count_params(mlp1)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>params2 <span class="op">=</span> dnnlpy.count_params(mlp2)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'MNIST input layer: </span><span class="sc">{</span>params1<span class="sc">:,}</span><span class="ss"> parameters.'</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'ImageNet input layer: </span><span class="sc">{</span>params2<span class="sc">:,}</span><span class="ss"> parameters.'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>MNIST input layer: 401,408 parameters.
+ImageNet input layer: 77,070,336 parameters.</code></pre>
+</div>
+</div>
+<p>这里的问题不只是参数多。全连接层中的每个输出神经元都要为每一个输入像素保存独立权重。这意味着输入分辨率稍微增大，参数量就会快速膨胀，训练所需的计算量、显存和数据量也会随之增加。</p>
+<p>更重要的是，这些大量参数并没有利用图像中最明显的先验：很多有用模式只存在于局部区域，而不是要求每个神经元从一开始就同时观察整张图像。</p>
+</section>
+<section id="图像中的模式通常是局部的" class="level2">
+<h2 class="anchored" data-anchor-id="图像中的模式通常是局部的">5.1.2 图像中的模式通常是局部的</h2>
+<p>观察一张自然图像时，我们通常不会先把所有像素放在一起理解。很多最基础的视觉信息都来自局部区域，例如：</p>
+<ul>
+<li>相邻区域之间亮度发生变化，形成边缘；</li>
+<li>两条边缘相交，形成角点；</li>
+<li>边缘以某种方式重复，形成纹理；</li>
+<li>多个局部纹理和轮廓继续组合，形成物体部件。</li>
+</ul>
+<p>也就是说，视觉特征具有明显的层次结构，但最底层的信息通常来自一个很小的邻域。</p>
+<p>假设我们想判断图像中某个位置附近是否存在竖直边缘。这个任务并不需要一开始就查看图像另一端的像素，只需要比较当前位置附近左右两侧的亮度即可。让一个神经元连接整张图像，不仅浪费参数，也没有体现这个任务的局部性。</p>
+<p>CNN 因此采用了<strong>局部连接（local connectivity）</strong>。一个卷积输出位置只连接输入中的一个局部窗口。例如，一个 <span class="math inline">\(3\times 3\)</span> 的窗口只观察当前区域周围的 9 个位置，而不是整张图像。</p>
+<div id="b1d77454" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>image_size <span class="op">=</span> <span class="dv">8</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>kernel_size <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>full_connections <span class="op">=</span> image_size <span class="op">*</span> image_size</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>local_connections <span class="op">=</span> kernel_size <span class="op">*</span> kernel_size</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Connections used by one fully connected unit:'</span>, full_connections)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Connections used by one local 3x3 unit:'</span>, local_connections)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Connections used by one fully connected unit: 64
+Connections used by one local 3x3 unit: 9</code></pre>
+</div>
+</div>
+<p>对于 <span class="math inline">\(8 \times 8\)</span> 的输入，一个全连接神经元需要连接 64 个输入位置，而一个 <span class="math inline">\(3 \times 3\)</span> 局部窗口只需要连接 9 个位置。当图像变得更大时，局部窗口的大小仍然可以保持不变，因此单个输出位置需要处理的输入数量不会随着整张图像的面积一起增长。</p>
+<p>这种设计把一个非常有用的假设写进了网络：</p>
+<blockquote class="blockquote">
+<p><strong>附近的像素通常比相距很远的像素更直接相关。</strong></p>
+</blockquote>
+<p>这个假设称为网络的<strong>归纳偏置（inductive bias）</strong>。它并不是说远距离关系不重要，而是说视觉建模可以先从局部结构开始，再通过多层网络逐渐扩大能够看到的范围。</p>
+</section>
+<section id="同一个模式可能出现在任何位置" class="level2">
+<h2 class="anchored" data-anchor-id="同一个模式可能出现在任何位置">5.1.3 同一个模式可能出现在任何位置</h2>
+<p>仅仅使用局部连接仍然不够。</p>
+<p>假设图像左上角和右下角都可能出现一条竖直边缘。如果我们为每个位置分别学习一组局部参数，那么左上角的边缘检测器和右下角的边缘检测器仍然互不相关。即使它们要识别的是同一种模式，网络也需要在不同位置重复学习。但图像中的很多局部模式具有位置无关性。一条竖直边缘无论出现在左边、右边、上方还是下方，本质上仍然是一条竖直边缘。因此，更合理的做法是：让同一个局部检测器在整张图像上重复使用。</p>
+<p>这就是卷积中的<strong>权重共享（weight sharing）</strong>。</p>
+<p>卷积层会学习一个小型权重窗口，通常称为卷积核（kernel）或滤波器（filter）。这个卷积核在图像上滑动，并在每个位置执行相同的局部计算。于是，同一组参数可以在不同空间位置检测同一种模式。</p>
+<p>为了直观地观察这种效果，我们先手动构造一个简单的竖直边缘检测器。这里暂时使用 <code>nn.Conv2d</code> 完成计算，卷积层的具体公式、张量形状和从零实现会留到后面的章节。</p>
+<div id="652741fb" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>image <span class="op">=</span> torch.zeros(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">32</span>, <span class="dv">32</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>image[..., <span class="dv">16</span>:] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>kernel <span class="op">=</span> torch.tensor(</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    [</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>        [<span class="op">-</span><span class="fl">1.0</span>, <span class="fl">0.0</span>, <span class="fl">1.0</span>],</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        [<span class="op">-</span><span class="fl">1.0</span>, <span class="fl">0.0</span>, <span class="fl">1.0</span>],</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        [<span class="op">-</span><span class="fl">1.0</span>, <span class="fl">0.0</span>, <span class="fl">1.0</span>],</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>).view(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">3</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>response <span class="op">=</span> F.conv2d(image, kernel)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> plt.figure(<span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">3</span>))</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>ax1 <span class="op">=</span> fig.add_subplot(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>ax1.imshow(image[<span class="dv">0</span>, <span class="dv">0</span>], cmap<span class="op">=</span><span class="st">'gray'</span>)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>ax1.set_xticks([])</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>ax1.set_yticks([])</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>ax1.set_title(<span class="st">'Input Image'</span>)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>ax2 <span class="op">=</span> fig.add_subplot(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>ax2.imshow(response[<span class="dv">0</span>, <span class="dv">0</span>], cmap<span class="op">=</span><span class="st">'gray'</span>)</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>ax2.set_xticks([])</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>ax2.set_yticks([])</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>ax2.set_title(<span class="st">'Vertical Edge Response'</span>)</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ch5.1-from-mlp-to-cnn_files/figure-html/cell-6-output-1.png" width="465" height="242" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>这个卷积核只包含 9 个权重，但它可以被应用到输入的所有局部位置。如果把竖直边缘移动到图像中的另一个位置，同一个卷积核仍然能够产生响应，不需要为新位置重新定义一组权重。</p>
+<p>相比之下，全连接层默认会为每个输入位置学习独立参数。它当然也有可能通过训练学出类似行为，但这种规律并没有被网络结构直接保证，通常需要更多参数和更多数据才能学习出来。</p>
+<p>局部连接和权重共享结合起来，构成了 CNN 最核心的设计：</p>
+<ul>
+<li>每次只处理一个局部区域；</li>
+<li>同一个局部计算在所有空间位置重复使用。</li>
+</ul>
+</section>
+<section id="从权重共享到平移等变性" class="level2">
+<h2 class="anchored" data-anchor-id="从权重共享到平移等变性">5.1.4 从权重共享到平移等变性</h2>
+<p>权重共享还带来了一个非常重要的性质：<strong>平移等变性（translation equivariance）</strong>。</p>
+<p>假设输入图像中的某个模式向右移动了一些位置。如果我们使用同一个卷积核扫描整张图像，那么输出中的响应通常也会向右移动相同的位置。可以写成：</p>
+<p><span class="math display">\[
+f(T(X)) = T(f(X))
+\]</span></p>
+<p>其中，<span class="math inline">\(T\)</span> 表示平移操作，<span class="math inline">\(f\)</span> 表示卷积计算。</p>
+<p>“等变”并不意味着输出完全不变。输入中的边缘移动以后，输出中的边缘响应也会移动。真正保持的是输入变化和输出变化之间的对应关系。</p>
+<p>我们可以用同一个卷积核分别处理两个仅位置不同的图像。</p>
+<div id="68aa462b" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>image_left <span class="op">=</span> torch.zeros(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">32</span>, <span class="dv">32</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>image_left[..., <span class="dv">10</span>:] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>image_right <span class="op">=</span> torch.zeros(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">32</span>, <span class="dv">32</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>image_right[..., <span class="dv">20</span>:] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>response_left <span class="op">=</span> F.conv2d(image_left, kernel)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>response_right <span class="op">=</span> F.conv2d(image_right, kernel)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> plt.figure(<span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">6</span>))</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>ax1 <span class="op">=</span> fig.add_subplot(<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">1</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>ax1.imshow(image_left[<span class="dv">0</span>, <span class="dv">0</span>], cmap<span class="op">=</span><span class="st">'gray'</span>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>ax1.set_title(<span class="st">'Input: Edge on the Left'</span>)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>ax2 <span class="op">=</span> fig.add_subplot(<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>ax2.imshow(response_left[<span class="dv">0</span>, <span class="dv">0</span>], cmap<span class="op">=</span><span class="st">'gray'</span>)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>ax2.set_title(<span class="st">'Response'</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>ax3 <span class="op">=</span> fig.add_subplot(<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>ax3.imshow(image_right[<span class="dv">0</span>, <span class="dv">0</span>], cmap<span class="op">=</span><span class="st">'gray'</span>)</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>ax3.set_title(<span class="st">'Input: Edge on the Right'</span>)</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>ax4 <span class="op">=</span> fig.add_subplot(<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">4</span>)</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>ax4.imshow(response_right[<span class="dv">0</span>, <span class="dv">0</span>], cmap<span class="op">=</span><span class="st">'gray'</span>)</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>ax4.set_title(<span class="st">'Shifted Response'</span>)</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> [ax1, ax2, ax3, ax4]:</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    ax.set_xticks([])</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    ax.set_yticks([])</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ch5.1-from-mlp-to-cnn_files/figure-html/cell-7-output-1.png" width="464" height="482" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>当输入中的边缘向右移动时，卷积输出中的响应也随之向右移动。这种性质非常适合视觉任务，因为物体或局部特征并不会永远出现在固定位置。</p>
+<p>需要注意，平移等变性和平移不变性不是同一个概念：</p>
+<ul>
+<li><strong>平移等变性</strong>：输入平移后，特征图也相应平移；</li>
+<li><strong>平移不变性</strong>：输入平移后，最终输出保持不变。</li>
+</ul>
+<p>卷积本身主要提供平移等变性。图像分类最终希望模型对物体的小范围位置变化不那么敏感，这种近似平移不变性通常还需要池化、下采样、全局平均池化以及训练数据增强等机制共同实现。</p>
+</section>
+<section id="卷积如何减少参数" class="level2">
+<h2 class="anchored" data-anchor-id="卷积如何减少参数">5.1.5 卷积如何减少参数</h2>
+<p>现在可以重新比较全连接层和卷积层的参数数量。</p>
+<p>假设输入是一张 RGB 图像，有 3 个输入通道。我们希望得到 64 个输出特征通道，并使用 <span class="math inline">\(3 \times 3\)</span> 的卷积核。卷积层的权重形状为：</p>
+<p><span class="math display">\[
+64 \times 3 \times 3 \times 3
+\]</span></p>
+<p>因此忽略 bias 时，参数数量只有：</p>
+<p><span class="math display">\[
+64 \times 3 \times 3 \times 3 = 1,728
+\]</span></p>
+<p>无论输入图像是 <span class="math inline">\(32 \times 32\)</span>、<span class="math inline">\(224 \times 224\)</span>，还是更高分辨率，只要输入通道数、输出通道数和卷积核大小不变，卷积层的参数数量就不会改变。</p>
+<div id="97a08d2d" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>linear <span class="op">=</span> nn.Linear(<span class="dv">3</span> <span class="op">*</span> <span class="dv">224</span> <span class="op">*</span> <span class="dv">224</span>, <span class="dv">64</span>, bias<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>conv2d <span class="op">=</span> nn.Conv2d(<span class="dv">3</span>, <span class="dv">64</span>, kernel_size<span class="op">=</span><span class="dv">3</span>, bias<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>linear_params <span class="op">=</span> dnnlpy.count_params(linear)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>conv2d_params <span class="op">=</span> dnnlpy.count_params(conv2d)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Linear layer: </span><span class="sc">{</span>linear_params<span class="sc">:,}</span><span class="ss"> parameters.'</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Conv2d layer: </span><span class="sc">{</span>conv2d_params<span class="sc">:,}</span><span class="ss"> parameters.'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Linear layer: 9,633,792 parameters.
+Conv2d layer: 1,728 parameters.</code></pre>
+</div>
+</div>
+<p>二者的区别来自连接方式：</p>
+<ul>
+<li>全连接层为每个输出神经元和每个输入像素之间都保存独立参数；</li>
+<li>卷积层只学习少量局部权重，并把这些权重共享到整张图像。</li>
+</ul>
+<p>这并不表示卷积层一定比线性层更强。相反，卷积层主动限制了连接方式。正是这种限制让它更适合图像：网络不需要从零学习“局部像素更相关”和“同一种模式可以出现在不同位置”这些规律，因为它们已经被写进了模型结构。</p>
+</section>
+<section id="cnn-如何形成层次化特征" class="level2">
+<h2 class="anchored" data-anchor-id="cnn-如何形成层次化特征">5.1.6 CNN 如何形成层次化特征</h2>
+<p>一个卷积层只能处理有限大小的局部区域，那么 CNN 如何识别覆盖整张图像的复杂物体？</p>
+<p>关键在于堆叠多层卷积。</p>
+<p>卷积核在输入上滑动后，会生成一个二维输出，每个位置表示该局部区域对某种模式的响应。这样的输出称为<strong>特征图（feature map）</strong>。一个卷积核通常生成一张特征图，而多个卷积核会生成多个输出通道，每个通道可以学习检测不同的局部模式。例如，第一层卷积可以从像素中提取简单的局部模式，例如不同方向的边缘。第二层不再直接只看原始像素，而是组合第一层得到的边缘特征，从而形成角点、纹理或简单轮廓。随着网络继续加深，后面的层可以把这些低层特征继续组合成物体部件和更高层语义。</p>
+<p>可以把这个过程粗略理解为：</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/ch5.1-hierarchical-learning.png" class="img-fluid figure-img" style="width:80.0%"></p>
+<figcaption>图 5.1.7 CNN 层次化特征学习</figcaption>
+</figure>
+</div>
+<p>这种从局部到全局、从简单模式到复杂模式的逐层组合过程，就是 CNN 的<strong>层次化特征学习（hierarchical feature learning）</strong>。虽然单个卷积输出只依赖一个局部窗口，但多层卷积堆叠后，后层特征能够间接看到越来越大的输入区域。</p>
+<p>一个输出神经元在原始输入上能够受到影响的区域称为<strong>感受野（receptive field）</strong>。网络越深，感受野通常越大，因此模型既能保留局部结构，又能逐渐整合更广范围的信息。感受野的精确计算会受到卷积核大小、步幅和下采样方式影响，我们会在后面讨论卷积层和池化层时继续看到这个概念。</p>
+</section>
+<section id="cnn-并不是只能处理图像" class="level2">
+<h2 class="anchored" data-anchor-id="cnn-并不是只能处理图像">5.1.7 CNN 并不是只能处理图像</h2>
+<p>卷积最经典的应用是二维图像，但局部连接和权重共享并不只适用于图像。</p>
+<p>对于时间序列或音频，可以沿时间轴使用一维卷积；对于医学体积数据，可以使用三维卷积。它们的核心思想仍然相同：在局部区域内执行同一种可学习计算，并把同一组权重应用到不同位置。</p>
+<p>不过，CNN 对图像尤其成功，是因为它的结构和图像本身的特点非常匹配：</p>
+<ul>
+<li>图像具有规则的网格结构；</li>
+<li>相邻像素通常具有较强相关性；</li>
+<li>边缘和纹理等局部模式会在不同位置重复出现；</li>
+<li>复杂视觉概念可以由简单局部特征逐层组合得到。</li>
+</ul>
+<p>CNN 将这些规律编码为局部连接、权重共享和平移等变性，因此相比完全通用的 MLP，它在视觉任务中通常具有更合适的归纳偏置。</p>
+</section>
+<section id="本章小结" class="level2">
+<h2 class="anchored" data-anchor-id="本章小结">5.1.8 本章小结</h2>
+<p>这一节我们从 MLP 处理图像时遇到的问题出发，介绍了卷积神经网络的设计动机。</p>
+<p>把图像展平成向量并不会丢失像素数值，但会隐藏图像原有的二维空间结构。全连接层还要求每个输出神经元连接所有输入像素，导致参数数量随着图像分辨率快速增长。更重要的是，它没有显式利用图像中的局部相关性，也不会自动让同一种模式在不同位置共享检测参数。</p>
+<p>CNN 通过两个核心设计缓解了这些问题：局部连接让每个输出位置只观察输入中的一个小窗口，权重共享让同一个卷积核可以在整张图像上重复使用。权重共享进一步带来了平移等变性：输入中的模式发生平移时，对应的特征响应也会随之平移。</p>
+<p>当多个卷积层堆叠起来以后，网络可以先提取边缘和颜色等低层特征，再逐渐组合出纹理、物体部件和完整物体。CNN 因此不是简单地减少参数，而是把适合图像的空间归纳偏置写进了网络结构。</p>
+<p>下一节我们将正式进入卷积层的计算过程，讨论卷积核如何在输入上滑动，以及 kernel size、padding、stride、输入通道和输出通道分别如何影响输出张量的形状。</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
